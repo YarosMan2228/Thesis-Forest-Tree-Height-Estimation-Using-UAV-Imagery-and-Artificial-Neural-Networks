@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="title_help">Help</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Literata:opsz,wght@7..72,600;7..72,800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/" data-i18n="brand">Two Views of a Tree</a>
+    <nav class="nav" aria-label="Site">
+      <a href="/" data-i18n="nav_about">About</a>
+      <a href="/app" data-i18n="nav_app">App</a>
+      <a href="/help" aria-current="page" data-i18n="nav_help">Help</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" id="lang-en" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" id="lang-lv" data-lang="lv" aria-pressed="false">LV</button>
+      <button type="button" id="lang-ru" data-lang="ru" aria-pressed="false">RU</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="intro">
+    <p class="eyebrow" data-i18n="help_eyebrow">Help centre</p>
+    <h1 data-i18n="help_title">Questions and answers</h1>
+    <p class="muted" data-i18n="help_intro"></p>
+  </section>
+  <div class="faq-tools"><input type="search" id="faq-search" data-i18n-ph="help_search" data-i18n-aria="search_label"></div>
+  <div id="faq" style="display:grid; gap:28px;"></div>
+  <p class="muted" id="faq-empty" hidden data-i18n="help_empty"></p>
+</main>
+<footer><p data-i18n="footer"></p></footer>
+<script src="js/i18n.js"></script>
+<script src="js/common.js"></script>
+<script>
+(() => {
+  "use strict";
+  const T = window.TVT, ORDER = ["upload", "results", "troubleshooting", "about"];
+  let data = null;
+  function render() {
+    if (!data) return;
+    const q = (document.getElementById("faq-search").value || "").toLowerCase().trim(), box = document.getElementById("faq");
+    box.replaceChildren();
+    let shown = 0;
+    for (const g of ORDER) {
+      const items = data.items.filter((it) => it.group === g && (!q || (it.q[T.lang] + " " + it.a[T.lang]).toLowerCase().includes(q)));
+      if (!items.length) continue;
+      const sec = document.createElement("section"); sec.className = "faq-group";
+      const h = document.createElement("h2"); h.textContent = T.t("groups")[g]; sec.append(h);
+      for (const it of items) {
+        const d = document.createElement("details"); d.className = "qa"; d.id = it.id;
+        if (location.hash.slice(1) === it.id || q) d.open = true;
+        const s = document.createElement("summary"); s.textContent = it.q[T.lang];
+        const a = document.createElement("div"); a.innerHTML = it.a[T.lang];
+        d.append(s, a); sec.append(d); shown++;
+      }
+      box.append(sec);
+    }
+    document.getElementById("faq-empty").hidden = shown > 0;
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && !q) target.scrollIntoView({ block: "center" });
+  }
+  document.getElementById("faq-search").addEventListener("input", render);
+  T.onLang(render);
+  T.chat(["what_upload", "accuracy", "export", "privacy"]);
+  T.loadFaq().then((f) => { data = f; T.apply(T.pick()); });
+})();
+</script>
+</body>
+</html>

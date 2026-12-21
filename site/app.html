@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="title_app">Tree height app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Literata:opsz,wght@7..72,600;7..72,800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/" data-i18n="brand">Two Views of a Tree</a>
+    <nav class="nav" aria-label="Site">
+      <a href="/" data-i18n="nav_about">About</a>
+      <a href="/app" aria-current="page" data-i18n="nav_app">App</a>
+      <a href="/help" data-i18n="nav_help">Help</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" id="lang-en" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" id="lang-lv" data-lang="lv" aria-pressed="false">LV</button>
+      <button type="button" id="lang-ru" data-lang="ru" aria-pressed="false">RU</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <p class="eyebrow" data-i18n="app_eyebrow">Tree height app</p>
+    <h1 data-i18n="app_title">Measure the trees in your images</h1>
+    <p class="muted" data-i18n="app_intro"></p>
+  </section>
+
+  <div class="status" id="status" data-state="checking" role="status"><span class="dot"></span><span id="status-text">Checking the model server… If this text stays, double-click <b>run_app.cmd</b> in the site folder.</span></div>
+
+  <div class="modes" role="group" aria-label="Mode">
+    <button type="button" id="mode-ortho" data-mode="ortho" aria-pressed="true" data-i18n="mode_ortho">Orthophoto</button>
+    <button type="button" id="mode-pair" data-mode="pair" aria-pressed="false" data-i18n="mode_pair">Drone photos</button>
+  </div>
+
+  <div class="workspace">
+    <div class="card">
+      <div id="form-ortho" style="display:grid; gap:16px;">
+        <label class="drop" id="drop-ortho">
+          <input type="file" id="file-ortho" accept=".tif,.tiff,.jpg,.jpeg,.png,image/tiff,image/jpeg,image/png">
+          <span data-i18n="drop_ortho" style="display:grid; gap:4px;"></span>
+          <span class="file"></span>
+        </label>
+        <div class="fields">
+          <div class="field">
+            <label for="gsd" data-i18n="f_gsd">Pixel size, m</label>
+            <input type="text" inputmode="decimal" id="gsd" placeholder="0.05">
+            <span class="hint" data-i18n="f_gsd_hint"></span>
+          </div>
+        </div>
+        <details class="more">
+          <summary data-i18n="more">More settings</summary>
+          <div class="fields">
+            <div class="field">
+              <label for="score-ortho" data-i18n="f_score">Crown detection threshold</label>
+              <input type="text" inputmode="decimal" id="score-ortho" value="0.5">
+              <span class="hint" data-i18n="f_score_hint"></span>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div id="form-pair" style="display:grid; gap:16px;" hidden>
+        <label class="drop" id="drop-photos">
+          <input type="file" id="file-photos" multiple accept=".jpg,.jpeg,.png,.tif,.tiff,image/jpeg,image/png,image/tiff">
+          <span data-i18n="drop_photos" style="display:grid; gap:4px; justify-items:center;"></span>
+          <span class="file"></span>
+        </label>
+        <div class="photo-list" id="photo-list" hidden><p id="photo-count"></p><ol id="photo-names"></ol></div>
+        <div class="fields">
+          <div class="field">
+            <label for="alt" data-i18n="f_alt">Flight height above the ground, m</label>
+            <input type="text" inputmode="decimal" id="alt" placeholder="50">
+            <span class="hint" data-i18n="f_alt_hint"></span>
+          </div>
+          <div class="field">
+            <label for="pair-model" data-i18n="f_model">Drone model</label>
+            <select id="pair-model">
+              <option value="ft4" data-i18n="m_ft4">FT4 — fine-tuned on 4 Riga sites (default)</option>
+              <option value="ft" data-i18n="m_ft">FT — fine-tuned on 3 Riga sites (park test)</option>
+              <option value="t2r" data-i18n="m_t2r">T2-R — frozen zero-shot (NEON rendered)</option>
+            </select>
+            <span class="hint" data-i18n="f_model_hint"></span>
+          </div>
+        </div>
+        <details class="more">
+          <summary data-i18n="more">More settings</summary>
+          <div class="fields">
+            <div class="field">
+              <span class="flabel" data-i18n="f_cam">Camera calibration (camera.json)</span>
+              <label class="drop small" id="drop-cam">
+                <input type="file" id="cam" accept=".json,application/json" aria-label="camera.json">
+                <span data-i18n="drop_cam"></span>
+                <span class="file"></span>
+              </label>
+              <span class="hint" data-i18n="f_cam_hint"></span>
+            </div>
+            <div class="field">
+              <label for="focal" data-i18n="f_focal">Focal length, px</label>
+              <input type="text" inputmode="decimal" id="focal" placeholder="1906">
+              <span class="hint" data-i18n="f_focal_hint"></span>
+            </div>
+            <div class="field">
+              <label for="score-pair" data-i18n="f_score">Crown detection threshold</label>
+              <input type="text" inputmode="decimal" id="score-pair" value="0.5">
+              <span class="hint" data-i18n="f_score_hint"></span>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="run">
+        <button type="button" class="btn" id="run" disabled data-i18n="run">Estimate heights</button>
+        <p class="progress" id="progress" hidden><span class="spinner" aria-hidden="true"></span><span id="progress-text"></span></p>
+        <button type="button" class="btn ghost" id="cancel" hidden data-i18n="cancel">Cancel</button>
+      </div>
+      <div class="error" id="error" role="alert" hidden></div>
+    </div>
+
+    <aside class="guide" aria-labelledby="guide-title">
+      <h3 id="guide-title" data-i18n="guide_title">What to upload</h3>
+      <ul id="guide-list"></ul>
+    </aside>
+  </div>
+
+  <section class="results" id="results" hidden aria-labelledby="res-title">
+    <div class="results-head">
+      <h2 id="res-title" data-i18n="res_title">Results</h2>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span class="muted mono" id="model-name" style="font-size:0.82rem;"></span>
+        <button type="button" class="btn ghost" id="start-over" data-i18n="start_over">Start over</button>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="warnings" id="warnings"></div>
+    <div class="viewer-grid">
+      <div style="display:grid; gap:10px;">
+        <div class="photo-nav" id="photo-nav" hidden>
+          <button type="button" class="btn ghost" id="photo-prev" data-i18n-aria="photo_prev">&#8249;</button>
+          <span id="photo-label"></span><span class="mono muted" id="photo-name"></span>
+          <button type="button" class="btn ghost" id="photo-next" data-i18n-aria="photo_next">&#8250;</button>
+        </div>
+        <div class="viewer"><canvas id="view" width="10" height="10"></canvas><div class="tip" id="tip" hidden></div></div>
+        <div class="legend"><span data-i18n="legend_title">Box colour: height, m</span><div class="ramp"></div>
+          <div class="ticks"><span>0</span><span>10</span><span>20</span><span>30</span><span>40+</span></div></div>
+      </div>
+      <div style="display:grid; gap:12px;">
+        <div class="downloads" id="downloads"></div>
+        <div class="table-wrap"><table id="table"></table></div>
+        <details class="pairs" id="pairs-wrap" hidden><summary data-i18n="pairs_title">Pairs of photos</summary>
+          <div class="table-wrap"><table id="pairs"></table></div></details>
+      </div>
+    </div>
+  </section>
+  <p class="sr-only" id="announce" aria-live="polite"></p>
+</main>
+<footer><p data-i18n="footer"></p></footer>
+<script src="js/i18n.js"></script>
+<script src="js/common.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

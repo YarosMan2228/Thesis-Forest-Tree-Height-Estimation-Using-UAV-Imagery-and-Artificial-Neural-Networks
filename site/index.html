@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Views of a Tree</title>
+<meta name="description" content="Bachelor thesis project: tree height from two overlapping aerial and UAV photographs — crown appearance and parallax, read by one neural network.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Literata:opsz,wght@7..72,600;7..72,800&display=swap">
+<style>
+:root {
+  --ground: #EDF1EC; --surface: #F7F9F5; --ink: #152019; --muted: #56675D; --rule: #CFD9D1;
+  --canopy: #2C6A4E; --view-a: #0F8C99; --view-b: #D4553C; --sun: #B98A12;
+  --display: "Literata", "Iowan Old Style", Georgia, serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --measure: 40rem; --wide: 68rem;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0C1410; --surface: #111C16; --ink: #E3EBE5; --muted: #95A89C; --rule: #24342B;
+    --canopy: #72BF95; --view-a: #3FC4D0; --view-b: #F07C62; --sun: #E9C35A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0C1410; --surface: #111C16; --ink: #E3EBE5; --muted: #95A89C; --rule: #24342B;
+  --canopy: #72BF95; --view-a: #3FC4D0; --view-b: #F07C62; --sun: #E9C35A; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.0625rem/1.6 var(--body); padding-inline: 16px; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--canopy); text-underline-offset: 0.18em; }
+:focus-visible { outline: 2px solid var(--view-a); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; margin-inline: -16px; padding: 10px 16px;
+  background: color-mix(in srgb, var(--ground) 88%, transparent); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule); }
+.bar-in { max-width: var(--wide); margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.brand { font: 600 0.95rem/1.2 var(--display); letter-spacing: 0.01em; margin-right: auto; }
+.nav { display: flex; gap: 4px; }
+.nav a { font: 500 0.86rem var(--body); color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
+.nav a[aria-current="page"] { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+.nav a:hover { color: var(--ink); }
+@media (max-width: 560px) {
+  .bar-in { flex-wrap: wrap; row-gap: 6px; gap: 8px; }
+  .brand { flex-basis: 100%; }
+  .nav { margin-right: auto; }
+  .nav a { padding: 6px 5px; font-size: 0.8rem; }
+  .bar .langs button { padding: 5px 7px; }
+}
+.brand .tag { color: var(--muted); font: 400 0.8rem var(--mono); margin-left: 0.5em; }
+.langs { display: flex; gap: 2px; border: 1px solid var(--rule); border-radius: 999px; padding: 2px; background: var(--surface); }
+.langs button { font: 500 0.78rem var(--mono); letter-spacing: 0.06em; border: 0; background: transparent; color: var(--muted);
+  padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+.langs button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+
+main { max-width: var(--wide); margin: 0 auto; padding-block: 28px 40px; }
+.eyebrow { font: 500 0.78rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-weight: 800; font-size: clamp(2.1rem, 5.2vw, 3.6rem); line-height: 1.04; letter-spacing: -0.015em; max-width: 16ch; }
+h2 { font-weight: 800; font-size: clamp(1.55rem, 3.2vw, 2.2rem); line-height: 1.12; letter-spacing: -0.01em; }
+h3 { font-weight: 600; font-size: 1.12rem; line-height: 1.3; }
+p { margin: 0; max-width: var(--measure); }
+.lead { font-size: 1.16rem; color: var(--ink); margin-top: 16px; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); font-feature-settings: "tnum"; }
+.a { color: var(--view-a); } .b { color: var(--view-b); }
+
+/* hero */
+.hero { display: grid; gap: 22px; padding-bottom: 8px; }
+.stage { display: grid; gap: 10px; }
+.canvas-wrap { position: relative; border-radius: 6px; overflow: hidden; background: var(--surface); border: 1px solid var(--rule); aspect-ratio: 8 / 5; max-width: 100%; }
+.canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+.canvas-wrap .scalebar { position: absolute; left: 12px; bottom: 14px; width: 8.333%; height: 3px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.canvas-wrap .scalelabel { position: absolute; left: calc(20px + 8.333%); bottom: 8px; font: 500 0.72rem var(--mono); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+.controls { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: center; }
+@media (max-width: 520px) { .controls { grid-template-columns: 1fr; } }
+.controls label { font: 500 0.85rem var(--body); }
+.controls input[type=range] { width: 100%; accent-color: var(--view-b); grid-column: 1 / -1; }
+.modes { display: flex; gap: 2px; border: 1px solid var(--rule); border-radius: 6px; padding: 2px; background: var(--surface); }
+.modes button { font: 500 0.78rem var(--body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+.modes button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+.readout { font: 400 0.92rem/1.5 var(--body); }
+.readout b { font-family: var(--mono); font-weight: 500; }
+.legend { font: 400 0.86rem/1.5 var(--body); color: var(--muted); }
+.legend::before { content: ""; display: inline-block; width: 18px; height: 10px; margin-right: 8px; border-radius: 2px;
+  background: linear-gradient(90deg, #e0453a 0 50%, #2bb7c4 50% 100%); }
+figcaption, .caption { font: 400 0.82rem/1.5 var(--body); color: var(--muted); max-width: 46rem; }
+
+/* story */
+.story { position: relative; margin-top: 56px; display: grid; gap: 64px; }
+.chapter { position: relative; display: grid; gap: 18px; padding-left: 0; }
+.station { font: 500 0.75rem var(--mono); letter-spacing: 0.08em; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+.station::before { content: attr(data-n); display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  border: 1.5px solid var(--ink); color: var(--ink); font-weight: 500; letter-spacing: 0; }
+@media (min-width: 900px) {
+  .story::before { content: ""; position: absolute; left: 12px; top: 6px; bottom: 6px; border-left: 1.5px dashed var(--rule); }
+  .chapter { padding-left: 56px; }
+  .station { margin-left: -56px; }
+  .station::before { background: var(--ground); }
+}
+.cols { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.col h3 { margin-bottom: 6px; }
+.col .num { font: 500 1.6rem/1.1 var(--mono); color: var(--canopy); display: block; margin-bottom: 6px; }
+
+/* model diagram */
+.diagram { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; max-width: 46rem; }
+.node { border: 1.5px solid var(--rule); border-radius: 6px; padding: 10px 12px; background: var(--surface); font-size: 0.92rem; line-height: 1.4; }
+.node b { display: block; font: 600 0.95rem var(--body); margin-bottom: 2px; }
+.node .mono { font-size: 0.82rem; color: var(--muted); }
+.node.va { border-color: var(--view-a); } .node.vb { border-color: var(--view-b); }
+.node.full { grid-column: 1 / -1; }
+.node.gate { border-color: var(--ink); }
+.node.out { border-color: var(--canopy); background: color-mix(in srgb, var(--canopy) 10%, var(--surface)); }
+.arrow { grid-column: 1 / -1; text-align: center; color: var(--muted); font: 400 0.85rem var(--mono); line-height: 1; }
+.arrow.half { grid-column: auto; }
+.formula { font: 500 1.05rem var(--mono); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 14px; display: inline-block; }
+
+/* charts */
+.chart { max-width: 46rem; overflow-x: auto; }
+.chart svg { display: block; width: 100%; height: auto; min-width: 34rem; }
+@media (max-width: 600px) { .chart svg { min-width: 0; } }
+.chart text { fill: var(--ink); font-family: var(--body); font-size: 12px; }
+.chart .tick { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .pred { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.chart .meas { fill: var(--view-b); }
+.chart .bar-hi { fill: var(--canopy); } .chart .bar-lo { fill: var(--muted); opacity: 0.55; }
+.chart .bar-a { fill: var(--view-a); } .chart .bar-b { fill: var(--view-b); }
+.chart .val { font-family: var(--mono); font-size: 11.5px; }
+.chart .grp { font-weight: 600; font-size: 12.5px; fill: var(--ink); }
+
+/* results */
+.stats { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.stat { background: var(--surface); padding: 16px; display: grid; gap: 6px; align-content: start; }
+.stat .big { font: 800 2.1rem/1 var(--display); letter-spacing: -0.01em; }
+.stat .big small { font: 500 1rem var(--mono); color: var(--muted); margin-left: 4px; }
+.stat p { font-size: 0.88rem; line-height: 1.45; color: var(--muted); }
+.stat.hi .big { color: var(--canopy); }
+
+.photos { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.photos img { border-radius: 4px; border: 1px solid var(--rule); aspect-ratio: 16 / 9; object-fit: cover; width: 100%; }
+.note { border-left: 3px solid var(--sun); padding: 4px 0 4px 14px; max-width: var(--measure); }
+
+footer { max-width: var(--wide); margin: 0 auto; padding-block: 28px 40px; border-top: 1px solid var(--rule); display: grid; gap: 10px;
+  font-size: 0.86rem; color: var(--muted); }
+footer p { max-width: 56rem; }
+@media (max-width: 520px) { .diagram { grid-template-columns: 1fr; } .arrow.half:nth-of-type(odd) { display: none; } .brand .tag { display: none; } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand"><span data-i18n="brand">Two Views of a Tree</span><span class="tag">RTU · 2026</span></div>
+    <nav class="nav" aria-label="Site">
+      <a href="/" aria-current="page" data-i18n="nav_about">About</a>
+      <a href="/app" data-i18n="nav_app">App</a>
+      <a href="/help" data-i18n="nav_help">Help</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" id="lang-en" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" id="lang-lv" data-lang="lv" aria-pressed="false">LV</button>
+      <button type="button" id="lang-ru" data-lang="ru" aria-pressed="false">RU</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="h-title">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">Bachelor thesis · Riga Technical University · 2026</p>
+      <h1 id="h-title" data-i18n="title">How tall is a tree, seen from above?</h1>
+      <p class="lead" data-i18n="lead"></p>
+    </div>
+    <div class="stage">
+      <div class="canvas-wrap">
+        <canvas id="scene" width="960" height="600" role="img" aria-label=""></canvas>
+        <i class="scalebar" aria-hidden="true"></i><span class="scalelabel" aria-hidden="true" data-i18n="scale_20">20 m</span>
+      </div>
+      <div class="controls">
+        <label for="baseline" data-i18n="slider">Distance between the two cameras (baseline)</label>
+        <div class="modes" role="group" aria-label="View">
+          <button type="button" id="mode-ana" data-mode="ana" aria-pressed="true" data-i18n="mode_ana">Both views</button>
+          <button type="button" id="mode-a" data-mode="a" aria-pressed="false" data-i18n="mode_a">View A</button>
+          <button type="button" id="mode-b" data-mode="b" aria-pressed="false" data-i18n="mode_b">View B</button>
+        </div>
+        <input type="range" id="baseline" min="0" max="450" step="10" value="150">
+      </div>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <p class="legend" data-i18n="legend"></p>
+      <p class="caption" data-i18n="hero_cap"></p>
+    </div>
+  </section>
+
+  <div class="story">
+    <section class="chapter" aria-labelledby="c1">
+      <p class="station" data-n="1" data-i18n="s1_label">Problem</p>
+      <h2 id="c1" data-i18n="s1_title">Measuring height is slow, expensive or blind under the canopy</h2>
+      <div class="cols">
+        <div class="col"><span class="num" data-i18n="s1_a_num">3.11 m</span><h3 data-i18n="s1_a_h">Field instruments</h3><p class="muted" data-i18n="s1_a"></p></div>
+        <div class="col"><span class="num" data-i18n="s1_b_num">98 %</span><h3 data-i18n="s1_b_h">Lidar</h3><p class="muted" data-i18n="s1_b"></p></div>
+        <div class="col"><span class="num" data-i18n="s1_c_num">1.11 m</span><h3 data-i18n="s1_c_h">Photogrammetry</h3><p class="muted" data-i18n="s1_c"></p></div>
+      </div>
+    </section>
+
+    <section class="chapter" aria-labelledby="c2">
+      <p class="station" data-n="2" data-i18n="s2_label">Idea</p>
+      <h2 id="c2" data-i18n="s2_title">Two cues, one network</h2>
+      <p data-i18n="s2_text"></p>
+      <div class="diagram" aria-label="Model">
+        <div class="node va"><b data-i18n="d_photo_a">Photo A</b><span class="mono" data-i18n="d_gsd">0.10 m / px</span></div>
+        <div class="node vb"><b data-i18n="d_photo_b">Photo B</b><span class="mono" data-i18n="d_gsd">0.10 m / px</span></div>
+        <div class="arrow half" aria-hidden="true">↓</div>
+        <div class="arrow half" aria-hidden="true">↓ A + B</div>
+        <div class="node"><b data-i18n="d_app">Appearance of the crown</b><span class="mono">ResNet-50 · A → h_app</span></div>
+        <div class="node"><b data-i18n="d_par">Parallax between the photos</b><span class="mono">RAFT · A, B → d → h_st</span></div>
+        <div class="arrow half" aria-hidden="true">↓ h_app</div>
+        <div class="arrow half" aria-hidden="true">↓ h_st</div>
+        <div class="node full gate"><b data-i18n="d_gate">Gate</b><span class="mono">h = α·h_st + (1 − α)·h_app</span></div>
+        <div class="arrow" aria-hidden="true">↓</div>
+        <div class="node full out"><b data-i18n="d_out">Tree height, m</b><span class="mono" data-i18n="d_out_sub">compared with the lidar height of the crown</span></div>
+      </div>
+      <p><span class="formula">h = d·g·H / (B + d·g)</span></p>
+      <p class="muted" data-i18n="s2_formula"></p>
+      <p class="muted" data-i18n="s2_data"></p>
+    </section>
+
+    <section class="chapter" aria-labelledby="c3">
+      <p class="station" data-n="3" data-i18n="s3_label">Twist</p>
+      <h2 id="c3" data-i18n="s3_title">The NEON photos had almost no parallax</h2>
+      <p data-i18n="s3_text"></p>
+      <div class="chart" id="chart-shift"></div>
+      <p class="caption" data-i18n="s3_cap"></p>
+      <p data-i18n="s3_text2"></p>
+    </section>
+
+    <section class="chapter" aria-labelledby="c4">
+      <p class="station" data-n="4" data-i18n="s4_label">Fix</p>
+      <h2 id="c4" data-i18n="s4_title">Pairs with true parallax</h2>
+      <p data-i18n="s4_text"></p>
+      <div class="chart" id="chart-rmse"></div>
+      <p class="caption" data-i18n="s4_cap"></p>
+      <p class="note" data-i18n="s4_note"></p>
+    </section>
+
+    <section class="chapter" aria-labelledby="c5">
+      <p class="station" data-n="5" data-i18n="s5_label">Results</p>
+      <h2 id="c5" data-i18n="s5_title">What the models reach</h2>
+      <div class="stats">
+        <div class="stat hi"><div class="big" data-i18n="r1_v">2.21<small>m</small></div><p data-i18n="r1"></p></div>
+        <div class="stat hi"><div class="big" data-i18n="r2_v">4.05<small>m</small></div><p data-i18n="r2"></p></div>
+        <div class="stat"><div class="big" data-i18n="r3_v">7.29<small>m</small></div><p data-i18n="r3"></p></div>
+        <div class="stat"><div class="big" data-i18n="r4_v">4.88<small>m</small></div><p data-i18n="r4"></p></div>
+        <div class="stat hi"><div class="big" data-i18n="r5_v">1.65<small>m</small></div><p data-i18n="r5"></p></div>
+      </div>
+    </section>
+
+    <section class="chapter" aria-labelledby="c6">
+      <p class="station" data-n="6" data-i18n="s6_label">Own flights</p>
+      <h2 id="c6" data-i18n="s6_title">DJI Neo 2 over Riga and Latvian forest</h2>
+      <p data-i18n="s6_text"></p>
+      <figure style="margin:0; display:grid; gap:8px;">
+        <div class="photos">
+          <img src="assets/neo2_kipsala.jpg" width="960" height="540" alt="" loading="lazy" data-i18n-alt="p1_alt">
+          <img src="assets/neo2_uzvaras.jpg" width="960" height="540" alt="" loading="lazy" data-i18n-alt="p2_alt">
+          <img src="assets/neo2_lgia.jpg" width="960" height="540" alt="" loading="lazy" data-i18n-alt="p3_alt">
+        </div>
+        <figcaption data-i18n="s6_cap"></figcaption>
+      </figure>
+      <div class="chart" id="chart-uav"></div>
+      <p class="caption" data-i18n="s6_chart_cap"></p>
+      <p class="note" data-i18n="s6_text2"></p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p data-i18n="foot_1"></p>
+  <p data-i18n="foot_2"></p>
+  <p data-i18n="foot_3"></p>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  // ------------------------------------------------------------------ texts (synced with thesis v25, 21.12.2026)
+  const T = {
+    en: {
+      brand: "Two Views of a Tree", nav_about: "About", nav_app: "App", nav_help: "Help",
+      eyebrow: "Bachelor thesis · Riga Technical University · 2026",
+      title: "How tall is a tree, seen from above?",
+      lead: "Two overlapping aerial or drone photographs hold the answer. Between the two views a tall crown shifts more than a short one &mdash; its <em>parallax</em>. A neural network reads this shift together with how the crown looks, and turns both into metres.",
+      slider: "Distance between the two cameras (baseline)",
+      mode_ana: "Both views", mode_a: "View A", mode_b: "View B",
+      legend: "Red and cyan edges appear where the two views disagree &mdash; around tall crowns. Where they agree, on the ground, the photo looks normal.",
+      readout: (B, d, m) => `Baseline <b>${B} m</b> at a flight height of 1 000 m: a 25 m tree moves <b>${d} px</b> of 0.10 m between the views (<b>${m} m</b> on the ground); the ground stays in place.`,
+      canvas: "Aerial photo of sparse conifers; the second view is shifted by the lidar height of every pixel.",
+      hero_cap: "Yellowstone, NEON field site, 240 &times; 150 m. View B is computed from the photo and the lidar height of every pixel &mdash; similar to how the thesis renders stereo pairs with true parallax. Red&ndash;cyan glasses show it in 3-D.",
+      s1_label: "Problem",
+      s1_title: "Measuring height is slow, expensive, or blind under the canopy",
+      s1_a_num: "3.11 m", s1_a_h: "Field instruments",
+      s1_a: "A hypsometer measures one tree at a time, and the result depends on the person: in one study its error against airborne lidar was 3.11 m.",
+      s1_b_num: "98 %", s1_b_h: "Laser scanning",
+      s1_b: "A lidar on a drone finds 98 % of the trees and measures stand height to about 1 m, but it costs more than routine forest monitoring can pay for.",
+      s1_c_num: "1.11 m", s1_c_h: "Photogrammetry",
+      s1_c: "Structure from motion builds heights from many photos, but under a closed canopy it loses the ground: 0.38 m RMSE in sparse and 1.11 m in dense vegetation.",
+      s2_label: "Idea",
+      s2_title: "Two cues, one network",
+      s2_text: "The model looks at one tree in two overlapping photos. One branch judges the crown by its appearance &mdash; size, texture, shadow &mdash; the way an experienced forester would. The other matches the crown between the two photos and measures how far it moved. A small gate mixes the two estimates.",
+      d_photo_a: "Photo A", d_photo_b: "Photo B",
+      d_app: "Appearance of the crown", d_par: "Parallax between the photos",
+      d_gate: "Gate", d_out: "Tree height, m", d_out_sub: "compared with the lidar height of the crown",
+      s2_formula: "For photos orthorectified onto the terrain, the shift d (pixels of size g) of a crown between two cameras at flight height H and distance B gives its height directly; raw perspective drone pairs use ground-plane alignment (plane + parallax) with z₀ = 0.",
+      s2_data: "Trained on 63 046 tree&ndash;photo-pair examples from five NEON forest sites across the USA, with lidar heights as labels; final models were trained on a laptop GPU with 6 GB of memory.",
+      s3_label: "Twist",
+      s3_title: "The NEON photos had almost no parallax",
+      s3_text: "The NEON photos turned out to be orthorectified onto a lidar surface that includes the crowns: every crown is already pinned to its place on the map. Between two photos a tall crown should have moved 54&ndash;100 pixels. It moved 3&ndash;15.",
+      s3_cap: "Shift of 117 tall crowns (17&ndash;20 per site) between two NEON photos of the same place, in pixels of 0.10 m: expected from the geometry and measured.",
+      s3_text2: "So the stereo branch learned to guess from appearance too. On early two-site stereo models at HARV the response to an artificial shift had a slope of 0.41&ndash;0.44 instead of 1, the gate gave stereo only ~0.2 of the weight, and an ensemble of two appearance networks was just as accurate as the hybrid: 2.20 against 2.22 m.",
+      s4_label: "Fix",
+      s4_title: "Pairs with true parallax",
+      s4_text: "Both views of every pair were rendered from the same NEON photos and the lidar canopy model, so that each crown moves exactly as geometry says &mdash; 0.998 of the predicted shift on 120 trees. Trained on them, the stereo branch reads parallax (slope 0.95) and the gate gives it 0.67 of the weight. A texture-coarsened version (T2-R) was frozen before the drone flights.",
+      s4_cap: "Error per tree on the rendered test of five sites (6 660 trees), lower is better. All models were evaluated once, after decisions were taken on validation.",
+      s4_note: "Rendered pairs are ideal: the same texture, exact geometry, no noise. They prove the stereo branch reads parallax; the real test is real drone flights.",
+      s5_label: "Results",
+      s5_title: "What the models reach",
+      r1_v: "2.21<small>m</small>", r1: "NEON held-out tiles (15 953 examples, mean of 3 seeds; MAE 1.67 m, 68 % within 2 m; crown-area allometry 4.39 m; neighbouring NIWO 2.24 m; distant BART 3.0&ndash;3.4 m)",
+      r2_v: "4.05<small>m</small>", r2: "Own DJI Neo 2 final test, Uzvaras park (306 trees, FT vs 6.16 m frozen K2; OpenDroneMap photogrammetry 5.90 m on the same frames)",
+      r3_v: "7.29<small>m</small>", r3: "Own DJI Neo 2 forest test, LĢIA 2023 lidar (352 trees, FT4 fine-tuned on 4 Riga sites vs 9.21 m K2, 9.62 m constant, 8.14 m photogrammetry)",
+      r4_v: "4.88<small>m</small>", r4: "Public OFO UAV plots (456 field-measured trees) after fine-tuning (6.63 m frozen T2-R), against 4.03 m for gridded photogrammetry",
+      r5_v: "1.65<small>m</small>", r5: "Rendered pairs with true parallax (T2 &amp; T2-R, 6 660 trees) &mdash; ideal geometry benchmark showing the upper bound when parallax is clean",
+      s6_label: "Own flights",
+      s6_title: "DJI Neo 2 over Riga and Latvian forest",
+      s6_text: "After a toy drone without GPS failed in wind, 490 nadir and side photos were flown with a consumer DJI Neo 2 across seven sites: four parks in Riga (2013 open lidar) and three LĢIA forest squares (May 2023 lidar), plus 69 trees measured directly with the drone. Fine-tuning T2-R on about 200 Riga trees cut the error by a third in the held-out park test (6.16 &rarr; 4.05 m) and improved forest height estimates (9.21 &rarr; 7.29 m with FT4).",
+      s6_cap: "DJI Neo 2 nadir flights at 50 m (October&ndash;November 2026): Ķīpsala (left), Uzvaras park final test (middle), and LĢIA mixed forest near Lielaisciems (right).",
+      s6_chart_cap: "RMSE per tree on the same DJI Neo 2 frames: frozen K2, fine-tuned network (FT in park, FT4 in forest), OpenDroneMap photogrammetry, and an exploratory mean of the network and photogrammetry (3.54 and 5.81 m).",
+      s6_text2: "Key limitations: fine-tuned models overestimate short 3&ndash;10 m trees by 5&ndash;7 m; no ground-crew field heights were measured on own sites (reference is airborne lidar + 69 drone-measured trees). Against forestry inventory norms, no image method meets the single-tree rule (&plusmn;10 % for 90 % of trees), whereas stand mean height stays within &plusmn;10 % on all 10 NEON tiles, 13 of 17 fine-tuned OFO plots, and 2 of 4 own test sites.",
+      p1_alt: "DJI Neo 2 nadir photo at 50 m over Ķīpsala, Riga",
+      p2_alt: "DJI Neo 2 nadir photo at 50 m over Uzvaras park, Riga",
+      p3_alt: "DJI Neo 2 nadir photo at 50 m over mixed Latvian forest near Lielaisciems",
+      foot_1: "Yaroslav Bilianivskyi &middot; bachelor thesis &ldquo;Forest Tree Height Estimation Using UAV Imagery and Artificial Neural Networks&rdquo; &middot; Riga Technical University, Faculty of Computer Science, Information Technology and Energy &middot; supervisor Mg. sc. ing. Arturs Ardavs &middot; 2026",
+      foot_2: "Data: NEON (Battelle) &mdash; DP1.30010.001, DP3.30015.001; NEON Tree Crowns (Weinstein et al.); Open Forest Observatory (CC BY 4.0); LĢIA airborne lidar (2013, 2023) and orthophoto (CC BY 4.0).",
+      foot_3: "Numbers follow thesis v25 (21 December 2026).",
+      shift_pred: "expected from geometry", shift_meas: "measured", unit_px: "px",
+      rmse_axis: "RMSE per tree, m",
+      m_t2: "Hybrid T2, pairs with parallax", m_t1: "Stereo T1, pairs with parallax", m_final: "Final hybrid, trained on NEON",
+      m_app: "Appearance only", m_st: "Stereo, trained on NEON",
+      g_park: "Uzvaras park (306 trees, ALS 2013)", g_forest: "LĢIA forest (352 trees, ALS 2023)",
+      u_k2: "Frozen K2 (no fine-tuning)", u_ft: "Fine-tuned network (FT / FT4)", u_odm: "Photogrammetry (OpenDroneMap)", u_mix: "Exploratory mean (net + ODM)",
+      scale_20: "20 m", d_gsd: "0.10 m / px"
+    },
+    lv: {
+      brand: "Divi skati uz koku", nav_about: "Par projektu", nav_app: "Lietotne", nav_help: "Palīdzība",
+      eyebrow: "Bakalaura darbs · Rīgas Tehniskā universitāte · 2026",
+      title: "Cik augsts ir koks, ja uz to skatās no augšas?",
+      lead: "Atbilde slēpjas divās pārklājošās aerofotogrāfijās vai drona fotogrāfijās. Starp abiem skatiem augsts vainags pārvietojas vairāk nekā zems &mdash; tā ir <em>paralakse</em>. Neironu tīkls nolasa šo nobīdi kopā ar vainaga izskatu un pārvērš abus metros.",
+      slider: "Attālums starp abām kamerām (bāze)",
+      mode_ana: "Abi skati", mode_a: "Skats A", mode_b: "Skats B",
+      legend: "Sarkanas un zilganas malas rodas tur, kur abi skati nesakrīt, &mdash; ap augstiem vainagiem. Kur tie sakrīt, uz zemes, fotogrāfija izskatās parasta.",
+      readout: (B, d, m) => `Bāze <b>${B} m</b>, lidojuma augstums 1 000 m: 25 m augsts koks starp skatiem pārvietojas par <b>${d} px</b> pa 0,10 m (<b>${m} m</b> uz zemes); zeme paliek uz vietas.`,
+      canvas: "Aerofotogrāfija ar retiem skujkokiem; otrais skats nobīdīts par katra pikseļa lāzerskenēšanas augstumu.",
+      hero_cap: "Jeloustona, NEON teritorija, 240 &times; 150 m. Skats B aprēķināts no fotogrāfijas un katra pikseļa lāzerskenēšanas augstuma &mdash; līdzīgi tam, kā darbā atveidoti stereopāri ar īstu paralaksi. Ar sarkanzilganām brillēm tas redzams telpiski.",
+      s1_label: "Problēma",
+      s1_title: "Augstuma mērīšana ir lēna, dārga vai zem vainagiem akla",
+      s1_a_num: "3,11 m", s1_a_h: "Lauka instrumenti",
+      s1_a: "Ar hipsometru mēra vienu koku pēc otra, un rezultāts atkarīgs no mērītāja: vienā pētījumā tā kļūda pret aviācijas lāzerskenēšanu bija 3,11 m.",
+      s1_b_num: "98 %", s1_b_h: "Lāzerskenēšana",
+      s1_b: "Lidars dronā atrod 98 % koku un mēra audzes augstumu ar aptuveni 1 m precizitāti, taču regulārai meža uzraudzībai tas ir pārāk dārgs.",
+      s1_c_num: "1,11 m", s1_c_h: "Fotogrammetrija",
+      s1_c: "Struktūra no kustības veido augstumus no daudzām fotogrāfijām, bet slēgtā vainagu klājā zaudē zemi: 0,38 m RMSE retā un 1,11 m blīvā veģetācijā.",
+      s2_label: "Ideja",
+      s2_title: "Divas pazīmes, viens tīkls",
+      s2_text: "Modelis aplūko vienu koku divās pārklājošās fotogrāfijās. Viens zars vērtē vainagu pēc izskata &mdash; izmēra, tekstūras, ēnas &mdash; kā to darītu pieredzējis mežsaimnieks. Otrs sameklē vainagu abās fotogrāfijās un izmēra, cik tālu tas pārvietojies. Neliels vārtu tīkls apvieno abus novērtējumus.",
+      d_photo_a: "Fotogrāfija A", d_photo_b: "Fotogrāfija B",
+      d_app: "Vainaga izskats", d_par: "Paralakse starp fotogrāfijām",
+      d_gate: "Vārti", d_out: "Koka augstums, m", d_out_sub: "salīdzināts ar vainaga lāzerskenēšanas augstumu",
+      s2_formula: "Fotogrāfijām, kas ortotransformētas pēc reljefa, vainaga nobīde d (pikseļos ar izmēru g) starp divām kamerām lidojuma augstumā H un attālumā B tieši dod tā augstumu; perspektīviem drona pāriem izmanto zemes plaknes savietošanu ar z₀ = 0.",
+      s2_data: "Apmācīts ar 63 046 koku un fotogrāfiju pāru piemēriem no piecām NEON meža teritorijām ASV, ar lāzerskenēšanas augstumiem kā atsaucēm; gala modeļi apmācīti klēpjdatora GPU ar 6 GB atmiņu.",
+      s3_label: "Pavērsiens",
+      s3_title: "NEON fotogrāfijās gandrīz nebija paralakses",
+      s3_text: "Izrādījās, ka NEON fotogrāfijas ir ortotransformētas pēc lidara virsmas, kas ietver vainagus: katrs vainags jau ir piesaistīts savai vietai kartē. Starp divām fotogrāfijām augstam vainagam vajadzēja pārvietoties par 54&ndash;100 pikseļiem. Tas pārvietojās par 3&ndash;15.",
+      s3_cap: "117 augstu vainagu (17&ndash;20 katrā teritorijā) nobīde starp divām vienas vietas NEON fotogrāfijām, pikseļos pa 0,10 m: paredzētā pēc ģeometrijas un izmērītā.",
+      s3_text2: "Tāpēc arī stereo zars iemācījās minēt pēc izskata. Agrīnajos divu teritoriju stereo modeļos HARV vietā reakcijas slīpums uz mākslīgu nobīdi bija 0,41&ndash;0,44, nevis 1, vārti stereo zaram piešķīra tikai ~0,2 svara, un divu izskata tīklu vidējais bija tikpat precīzs kā hibrīds: 2,20 pret 2,22 m.",
+      s4_label: "Risinājums",
+      s4_title: "Pāri ar īstu paralaksi",
+      s4_text: "Katra pāra abi skati tika atveidoti no tām pašām NEON fotogrāfijām un lidara vainagu modeļa, lai katrs vainags pārvietotos tieši tā, kā nosaka ģeometrija &mdash; 0,998 no paredzētās nobīdes 120 kokiem. Uz tiem apmācīts, stereo zars nolasa paralaksi (slīpums 0,95), un vārti tam piešķir 0,67 svara. Pirms drona lidojumiem iesaldēta arī tekstūrai pielāgotā versija T2-R.",
+      s4_cap: "Kļūda vienam kokam atveidotajā piecu teritoriju testā (6 660 koki), mazāka ir labāka. Visi modeļi novērtēti vienu reizi pēc lēmumiem validācijā.",
+      s4_note: "Atveidotie pāri ir ideāli: tā pati tekstūra, precīza ģeometrija, bez trokšņa. Tie pierāda, ka stereo zars nolasa paralaksi; īstā pārbaude ir īsti drona lidojumi.",
+      s5_label: "Rezultāti",
+      s5_title: "Ko modeļi sasniedz",
+      r1_v: "2,21<small>m</small>", r1: "NEON atdalītie kvadrāti (15 953 piemēri, 3 palaišanu vidējais; MAE 1,67 m, 68 % līdz 2 m; alometrija 4,39 m; kaimiņu NIWO 2,24 m; tālais BART 3,0&ndash;3,4 m)",
+      r2_v: "4,05<small>m</small>", r2: "Autora DJI Neo 2 gala tests, Uzvaras parks (306 koki, FT pret 6,16 m iesaldētajam K2; OpenDroneMap fotogrammetrija 5,90 m tajos pašos kadros)",
+      r3_v: "7,29<small>m</small>", r3: "Autora DJI Neo 2 meža tests, LĢIA 2023. g. lidars (352 koki, FT4 no 4 Rīgas vietām pret 9,21 m K2, 9,62 m konstantei, 8,14 m fotogrammetrijai)",
+      r4_v: "4,88<small>m</small>", r4: "Publiskie OFO drona laukumi (456 lauka mērīti koki) pēc papildapmācības (6,63 m iesaldētais T2-R) pret 4,03 m fotogrammetrijai",
+      r5_v: "1,65<small>m</small>", r5: "Atveidotie pāri ar īstu paralaksi (T2 un T2-R, 6 660 koki) &mdash; ideālas ģeometrijas orientieris",
+      s6_label: "Paša lidojumi",
+      s6_title: "DJI Neo 2 virs Rīgas un Latvijas meža",
+      s6_text: "Pēc neveiksmīga izmēģinājuma ar lētu dronu bez GPS vējā tika uzņemtas 490 nadīra un sānu fotogrāfijas ar DJI Neo 2 septiņās vietās: četros Rīgas parkos (2013. g. atvērtais lidars) un trīs LĢIA meža kvadrātos (2023. g. maija lidars), kā arī 69 koki izmērīti ar pašu dronu. T2-R papildapmācība uz ~200 Rīgas kokiem samazināja kļūdu par trešdaļu jaunā parka gala testā (6,16 &rarr; 4,05 m) un uzlaboja meža rezultātu (9,21 &rarr; 7,29 m ar FT4).",
+      s6_cap: "DJI Neo 2 nadīra lidojumi 50 m augstumā (2026. g. oktobris&ndash;novembris): Ķīpsala (pa kreisi), Uzvaras parka gala tests (vidū) un LĢIA jauktais mežs pie Lielaisciema (pa labi).",
+      s6_chart_cap: "RMSE vienam kokam tajos pašos DJI Neo 2 kadros: iesaldētais K2, papildapmācītais tīkls (FT parkā, FT4 mežā), OpenDroneMap fotogrammetrija un izpētes vidējais abiem novērtējumiem (3,54 un 5,81 m).",
+      s6_text2: "Galvenie ierobežojumi: papildapmācītie modeļi par 5&ndash;7 m pārnovērtē 3&ndash;10 m kokus; paša vietās nebija lauka mērījumu (atsauce ir aviācijas lidars un 69 ar dronu mērīti koki). Pret meža inventarizācijas normām neviena attēlu metode neizpilda atsevišķa koka normu (&plusmn;10 % vismaz 90 % koku), bet audzes vidējais augstums iekļaujas &plusmn;10 % visos 10 NEON kvadrātos, 13 no 17 papildapmācītajos OFO laukumos un 2 no 4 paša testa vietām.",
+      p1_alt: "DJI Neo 2 nadīra fotogrāfija 50 m augstumā virs Ķīpsalas, Rīgā",
+      p2_alt: "DJI Neo 2 nadīra fotogrāfija 50 m augstumā virs Uzvaras parka, Rīgā",
+      p3_alt: "DJI Neo 2 nadīra fotogrāfija 50 m augstumā virs Latvijas meža pie Lielaisciema",
+      foot_1: "Yaroslav Bilianivskyi &middot; bakalaura darbs &bdquo;Forest Tree Height Estimation Using UAV Imagery and Artificial Neural Networks&ldquo; &middot; Rīgas Tehniskā universitāte, Datorzinātnes, informācijas tehnoloģijas un enerģētikas fakultāte &middot; vadītājs Mg. sc. ing. Arturs Ardavs &middot; 2026",
+      foot_2: "Dati: NEON (Battelle) &mdash; DP1.30010.001, DP3.30015.001; NEON Tree Crowns (Weinstein u. c.); Open Forest Observatory (CC BY 4.0); LĢIA aviācijas lāzerskenēšana (2013, 2023) un ortofoto (CC BY 4.0).",
+      foot_3: "Skaitļi atbilst darba versijai v25 (2026. gada 21. decembris).",
+      shift_pred: "paredzēts pēc ģeometrijas", shift_meas: "izmērīts", unit_px: "px",
+      rmse_axis: "RMSE vienam kokam, m",
+      m_t2: "Hibrīds T2, pāri ar paralaksi", m_t1: "Stereo T1, pāri ar paralaksi", m_final: "Gala hibrīds, apmācīts uz NEON",
+      m_app: "Tikai izskats", m_st: "Stereo, apmācīts uz NEON",
+      g_park: "Uzvaras parks (306 koki, ALS 2013)", g_forest: "LĢIA mežs (352 koki, ALS 2023)",
+      u_k2: "Iesaldēts K2 (bez pielāgošanas)", u_ft: "Papildapmācīts tīkls (FT / FT4)", u_odm: "Fotogrammetrija (OpenDroneMap)", u_mix: "Izpētes vidējais (tīkls + ODM)",
+      scale_20: "20 m", d_gsd: "0,10 m / px"
+    },
+    ru: {
+      brand: "Два взгляда на дерево", nav_about: "О проекте", nav_app: "Приложение", nav_help: "Помощь",
+      eyebrow: "Бакалаврская работа · Рижский технический университет · 2026",
+      title: "Какой высоты дерево, если смотреть сверху?",
+      lead: "Ответ &mdash; в двух перекрывающихся аэроснимках или снимках с дрона. Между двумя видами высокая крона сдвигается сильнее низкой &mdash; это <em>параллакс</em>. Нейросеть считывает этот сдвиг вместе с тем, как выглядит крона, и переводит оба признака в метры.",
+      slider: "Расстояние между двумя камерами (база)",
+      mode_ana: "Оба вида", mode_a: "Вид A", mode_b: "Вид B",
+      legend: "Красные и бирюзовые края появляются там, где два вида расходятся, &mdash; вокруг высоких крон. Где они совпадают, на земле, снимок выглядит обычно.",
+      readout: (B, d, m) => `База <b>${B} м</b> при высоте полёта 1 000 м: 25-метровое дерево сдвигается между видами на <b>${d} px</b> по 0,10 м (<b>${m} м</b> на земле); земля остаётся на месте.`,
+      canvas: "Аэроснимок редкого хвойного леса; второй вид сдвинут на лидарную высоту каждого пикселя.",
+      hero_cap: "Йеллоустон, станция NEON, 240 &times; 150 м. Вид B рассчитан по снимку и лидарной высоте каждого пикселя &mdash; похоже на то, как в работе строились стереопары с настоящим параллаксом. В красно-синих очках видно объёмно.",
+      s1_label: "Задача",
+      s1_title: "Мерить высоту долго, дорого или вслепую под пологом",
+      s1_a_num: "3,11 м", s1_a_h: "Полевые приборы",
+      s1_a: "Высотомером меряют дерево за деревом, и результат зависит от человека: в одном исследовании его ошибка против авиационного лидара &mdash; 3,11 м.",
+      s1_b_num: "98 %", s1_b_h: "Лазерное сканирование",
+      s1_b: "Лидар на дроне находит 98 % деревьев и измеряет высоту древостоя с точностью около 1 м, но для регулярного мониторинга леса он слишком дорог.",
+      s1_c_num: "1,11 м", s1_c_h: "Фотограмметрия",
+      s1_c: "Метод structure from motion строит высоты по множеству снимков, но под сомкнутым пологом теряет землю: RMSE 0,38 м в редкой и 1,11 м в густой растительности.",
+      s2_label: "Идея",
+      s2_title: "Два признака, одна сеть",
+      s2_text: "Модель смотрит на одно дерево на двух перекрывающихся снимках. Одна ветвь оценивает крону по виду &mdash; размеру, текстуре, тени, &mdash; как это сделал бы опытный лесник. Другая находит крону на обоих снимках и измеряет, насколько она сдвинулась. Небольшой затвор смешивает две оценки.",
+      d_photo_a: "Снимок A", d_photo_b: "Снимок B",
+      d_app: "Вид кроны", d_par: "Параллакс между снимками",
+      d_gate: "Затвор", d_out: "Высота дерева, м", d_out_sub: "сравнивается с лидарной высотой кроны",
+      s2_formula: "Для снимков, ортотрансформированных по рельефу, сдвиг кроны d (в пикселях размера g) между двумя камерами на высоте полёта H и расстоянии B сразу даёт её высоту; для сырых перспективных снимков с дрона используется совмещение по плоскости земли с z₀ = 0.",
+      s2_data: "Обучена на 63 046 примерах «дерево &mdash; пара снимков» с пяти лесных станций NEON в США с лидарными высотами как эталоном; итоговые модели обучены на видеокарте ноутбука с 6 ГБ памяти.",
+      s3_label: "Поворот",
+      s3_title: "На снимках NEON почти не было параллакса",
+      s3_text: "Оказалось, что снимки NEON ортотрансформированы по лидарной поверхности вместе с кронами: каждая крона уже «пришита» к своему месту на карте. Между двумя снимками высокая крона должна была сдвинуться на 54&ndash;100 пикселей. Она сдвигалась на 3&ndash;15.",
+      s3_cap: "Сдвиг 117 высоких крон (17&ndash;20 на станцию) между двумя снимками NEON одного места, в пикселях по 0,10 м: ожидаемый по геометрии и измеренный.",
+      s3_text2: "Поэтому и стереоветвь научилась угадывать по виду. У ранних двухучастковых стереосетей на HARV наклон отклика на искусственный сдвиг был 0,41&ndash;0,44 вместо 1, затвор давал стерео лишь ~0,2 веса, а ансамбль двух сетей по виду оказался таким же точным, как весь гибрид: 2,20 против 2,22 м.",
+      s4_label: "Решение",
+      s4_title: "Пары с настоящим параллаксом",
+      s4_text: "Оба вида каждой пары отрисованы по тем же снимкам NEON и лидарной модели крон, чтобы каждая крона сдвигалась ровно так, как требует геометрия, &mdash; 0,998 от предсказанного сдвига на 120 деревьях. Обученная на них стереоветвь читает параллакс (наклон 0,95), и затвор отдаёт ей 0,67 веса. Версия с огрублением текстуры (T2-R) была заморожена до полётов дрона.",
+      s4_cap: "Ошибка на дерево на отрисованном тесте пяти станций (6 660 деревьев), меньше &mdash; лучше. Все модели оценены один раз после выбора на валидации.",
+      s4_note: "Отрисованные пары идеальны: та же текстура, точная геометрия, никакого шума. Они доказывают, что стереоветвь читает параллакс; настоящая проверка &mdash; реальные полёты дрона.",
+      s5_label: "Результаты",
+      s5_title: "Чего достигают модели",
+      r1_v: "2,21<small>м</small>", r1: "Отложенные тайлы NEON (15 953 примера, среднее 3 запусков; MAE 1,67 м, 68 % в пределах 2 м; аллометрия 4,39 м; соседний NIWO 2,24 м; далёкий BART 3,0&ndash;3,4 м)",
+      r2_v: "4,05<small>м</small>", r2: "Свой полёт DJI Neo 2, парк Победы (306 деревьев, FT против 6,16 м замороженной K2; фотограмметрия OpenDroneMap 5,90 м на тех же кадрах)",
+      r3_v: "7,29<small>м</small>", r3: "Свой полёт DJI Neo 2, лес LĢIA (352 дерева, лидар 2023 г., FT4 с 4 рижских участков против 9,21 м K2, 9,62 м константы, 8,14 м фотограмметрии)",
+      r4_v: "4,88<small>м</small>", r4: "Публичные снимки БПЛА OFO (456 деревьев с полевыми высотами) после дообучения (6,63 м замороженная T2-R) против 4,03 м у фотограмметрии",
+      r5_v: "1,65<small>м</small>", r5: "Отрисованные пары с настоящим параллаксом (T2 и T2-R, 6 660 деревьев) &mdash; верхний ориентир при идеальной геометрии",
+      s6_label: "Свои полёты",
+      s6_title: "DJI Neo 2 над Ригой и латвийским лесом",
+      s6_text: "После неудачного пробного вылета на дешёвом дроне без GPS в ветер на обычном DJI Neo 2 снято 490 надирных и боковых снимков на семи участках: четырёх парках Риги (открытый лидар 2013 г.) и трёх лесных квадратах LĢIA (лидар мая 2023 г.), плюс 69 деревьев измерены самим дроном. Дообучение T2-R примерно на 200 рижских деревьях снизило ошибку на треть в новом парке (6,16 &rarr; 4,05 м) и улучшило результат в лесу (9,21 &rarr; 7,29 м с FT4).",
+      s6_cap: "Надирные снимки DJI Neo 2 с высоты 50 м (октябрь&ndash;ноябрь 2026 г.): Кипсала (слева), итоговый тест в парке Победы (в центре) и смешанный лес LĢIA у Лиелайсциемса (справа).",
+      s6_chart_cap: "RMSE на дерево на одних и тех же снимках DJI Neo 2: замороженная K2, дообученная сеть (FT в парке, FT4 в лесу), фотограмметрия OpenDroneMap и поисковое среднее сети и фотограмметрии (3,54 и 5,81 м).",
+      s6_text2: "Главные ограничения: дообученные модели завышают низкие деревья 3&ndash;10 м на 5&ndash;7 м; на своих участках нет полевых замеров (эталон &mdash; авиационный лидар и 69 деревьев, измеренных дроном). По лесным нормам ни один метод по снимкам не выполняет допуск для отдельного дерева (&plusmn;10 % у 90 % деревьев), а среднюю высоту насаждения в пределах &plusmn;10 % сеть выполняет на всех 10 плитках NEON, на 13 из 17 площадок OFO после дообучения и на 2 из 4 своих тестовых участков.",
+      p1_alt: "Надирный снимок DJI Neo 2 с высоты 50 м над Кипсалой, Рига",
+      p2_alt: "Надирный снимок DJI Neo 2 с высоты 50 м над парком Победы, Рига",
+      p3_alt: "Надирный снимок DJI Neo 2 с высоты 50 м над смешанным лесом у Лиелайсциемса",
+      foot_1: "Yaroslav Bilianivskyi &middot; бакалаврская работа «Forest Tree Height Estimation Using UAV Imagery and Artificial Neural Networks» &middot; Рижский технический университет, факультет компьютерных наук, информационных технологий и энергетики &middot; руководитель Mg. sc. ing. Arturs Ardavs &middot; 2026",
+      foot_2: "Данные: NEON (Battelle) &mdash; DP1.30010.001, DP3.30015.001; NEON Tree Crowns (Weinstein и др.); Open Forest Observatory (CC BY 4.0); авиационный лидар (2013, 2023) и ортофото LĢIA (CC BY 4.0).",
+      foot_3: "Числа соответствуют версии тезиса v25 (21 декабря 2026 г.).",
+      shift_pred: "по геометрии", shift_meas: "измерено", unit_px: "px",
+      rmse_axis: "RMSE на дерево, м",
+      m_t2: "Гибрид T2, пары с параллаксом", m_t1: "Стерео T1, пары с параллаксом", m_final: "Итоговый гибрид, обучен на NEON",
+      m_app: "Только вид кроны", m_st: "Стерео, обучено на NEON",
+      g_park: "Парк Победы (306 деревьев, ALS 2013)", g_forest: "Лес LĢIA (352 дерева, ALS 2023)",
+      u_k2: "Замороженная K2 (без дообучения)", u_ft: "Дообученная сеть (FT / FT4)", u_odm: "Фотограмметрия (OpenDroneMap)", u_mix: "Поисковое среднее (сеть + ODM)",
+      scale_20: "20 м", d_gsd: "0,10 м / px"
+    }
+  };
+  const LANGS = ["en", "lv", "ru"];
+  let lang = "en";
+
+  // ------------------------------------------------------------------ data (thesis v25)
+  const SHIFT = [["HARV", 100.2, 4.4], ["YELL", 70.1, 14.6], ["BONA", 63.2, 7.6], ["DEJU", 59.5, 14.6], ["RMNP", 55.5, 3.0], ["NIWO", 54.3, 2.7]];
+  const RMSE = [["m_t2", 1.649, true], ["m_t1", 1.771, true], ["m_final", 2.411, false], ["m_app", 2.519, false], ["m_st", 3.110, false]];
+  const UAV = [
+    ["g_park", [["u_k2", 6.16, "bar-lo"], ["u_odm", 5.90, "bar-b"], ["u_ft", 4.05, "bar-hi"], ["u_mix", 3.54, "bar-a"]]],
+    ["g_forest", [["u_k2", 9.21, "bar-lo"], ["u_odm", 8.14, "bar-b"], ["u_ft", 7.29, "bar-hi"], ["u_mix", 5.81, "bar-a"]]]
+  ];
+
+  const fmt = (x, d) => new Intl.NumberFormat(lang === "en" ? "en-GB" : lang, { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
+  const svgNS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, text) => {
+    const e = document.createElementNS(svgNS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+
+  const NARROW = matchMedia("(max-width: 600px)");
+  function chartShift() {
+    const t = T[lang], narrow = NARROW.matches, W = narrow ? 360 : 640, rowH = narrow ? 44 : 34, top = 30,
+      left = narrow ? 8 : 58, right = narrow ? 12 : 24, H = top + SHIFT.length * rowH + 30;
+    const x = v => left + (W - left - right) * v / 110;
+    const s = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${t.shift_pred} / ${t.shift_meas}` });
+    for (const v of [0, 25, 50, 75, 100]) {
+      s.appendChild(el("line", { x1: x(v), x2: x(v), y1: top - 6, y2: H - 26, class: "grid" }));
+      s.appendChild(el("text", { x: x(v), y: H - 10, "text-anchor": "middle", class: "tick" }, `${v}`));
+    }
+    s.appendChild(el("text", { x: W - right, y: H - 10, "text-anchor": "end", class: "tick" }, t.unit_px));
+    s.appendChild(el("rect", { x: left, y: 6, width: 14, height: 10, class: "pred" }));
+    s.appendChild(el("text", { x: left + 20, y: 15 }, t.shift_pred));
+    const legend2 = narrow ? left + 180 : left + 200;
+    s.appendChild(el("rect", { x: legend2, y: 6, width: 14, height: 10, class: "meas" }));
+    s.appendChild(el("text", { x: legend2 + 20, y: 15 }, t.shift_meas));
+    SHIFT.forEach(([site, pred, meas], i) => {
+      const y = top + i * rowH, bar = narrow ? y + 14 : y;
+      const value = `${fmt(meas, 1)} / ${fmt(pred, 0)}`;
+      if (narrow) {
+        s.appendChild(el("text", { x: left, y: y + 9, class: "tick" }, site));
+        s.appendChild(el("text", { x: W - right, y: y + 9, "text-anchor": "end", class: "val" }, value));
+      } else {
+        s.appendChild(el("text", { x: left - 10, y: y + 17, "text-anchor": "end", class: "tick" }, site));
+        s.appendChild(el("text", { x: x(pred) + 6, y: y + 17, class: "val" }, value));
+      }
+      s.appendChild(el("rect", { x: x(0), y: bar + 4, width: x(pred) - x(0), height: 18, class: "pred" }));
+      s.appendChild(el("rect", { x: x(0), y: bar + 8, width: Math.max(2, x(meas) - x(0)), height: 10, class: "meas" }));
+    });
+    document.getElementById("chart-shift").replaceChildren(s);
+  }
+
+  function chartRmse() {
+    const t = T[lang], narrow = NARROW.matches, W = narrow ? 360 : 640, rowH = narrow ? 44 : 34, top = 12,
+      left = narrow ? 8 : 236, right = 56, H = top + RMSE.length * rowH + 50;
+    const x = v => left + (W - left - right) * v / 3.5;
+    const s = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": t.rmse_axis });
+    for (const v of [0, 1, 2, 3]) {
+      s.appendChild(el("line", { x1: x(v), x2: x(v), y1: top, y2: H - 46, class: "grid" }));
+      s.appendChild(el("text", { x: x(v), y: H - 30, "text-anchor": "middle", class: "tick" }, fmt(v, 0)));
+    }
+    s.appendChild(el("text", { x: x(0), y: H - 8, "text-anchor": "start", class: "tick" }, t.rmse_axis));
+    RMSE.forEach(([key, v, hi], i) => {
+      const y = top + i * rowH, bar = narrow ? y + 14 : y;
+      s.appendChild(narrow ? el("text", { x: left, y: y + 11 }, t[key]) : el("text", { x: left - 10, y: y + 17, "text-anchor": "end" }, t[key]));
+      s.appendChild(el("rect", { x: x(0), y: bar + 5, width: x(v) - x(0), height: 16, rx: 2, class: hi ? "bar-hi" : "bar-lo" }));
+      s.appendChild(el("text", { x: x(v) + 6, y: bar + 17, class: "val" }, fmt(v, 2)));
+    });
+    document.getElementById("chart-rmse").replaceChildren(s);
+  }
+
+  function chartUav() {
+    const t = T[lang], narrow = NARROW.matches, W = narrow ? 360 : 640, rowH = narrow ? 40 : 28, headH = 26, gap = 18;
+    const left = narrow ? 8 : 236, right = 56;
+    const H = 8 + UAV.length * (headH + 4 * rowH) + gap + 46;
+    const x = v => left + (W - left - right) * v / 10.5;
+    const s = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": t.rmse_axis });
+    for (const v of [0, 2, 4, 6, 8, 10]) {
+      s.appendChild(el("line", { x1: x(v), x2: x(v), y1: 6, y2: H - 44, class: "grid" }));
+      s.appendChild(el("text", { x: x(v), y: H - 28, "text-anchor": "middle", class: "tick" }, fmt(v, 0)));
+    }
+    s.appendChild(el("text", { x: x(0), y: H - 8, "text-anchor": "start", class: "tick" }, t.rmse_axis));
+    let y = 10;
+    UAV.forEach(([gkey, rows], gi) => {
+      if (gi > 0) y += gap;
+      s.appendChild(el("text", { x: narrow ? left : x(0), y: y + 14, class: "grp" }, t[gkey]));
+      y += headH;
+      rows.forEach(([key, v, cls]) => {
+        const bar = narrow ? y + 13 : y;
+        s.appendChild(narrow ? el("text", { x: left, y: y + 10 }, t[key]) : el("text", { x: left - 10, y: y + 16, "text-anchor": "end" }, t[key]));
+        s.appendChild(el("rect", { x: x(0), y: bar + 4, width: x(v) - x(0), height: 15, rx: 2, class: cls }));
+        s.appendChild(el("text", { x: x(v) + 6, y: bar + 15, class: "val" }, fmt(v, 2)));
+        y += rowH;
+      });
+    });
+    document.getElementById("chart-uav").replaceChildren(s);
+  }
+
+  // ------------------------------------------------------------------ hero: second view from the lidar heights
+  const H_FLIGHT = 1000, G_DISPLAY = 0.25, H_MAX = 40, H_TREE = 25;
+  const canvas = document.getElementById("scene"), ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const slider = document.getElementById("baseline");
+  let mode = "ana", A = null, CHM = null, BASE = null, ORDER = null, ready = false;
+  const w = canvas.width, h = canvas.height;
+
+  function loadImage(src) {
+    return new Promise((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = fail; im.src = src; });
+  }
+  function pixels(im) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"); x.drawImage(im, 0, 0, w, h);
+    return x.getImageData(0, 0, w, h).data;
+  }
+  function groundFill() {
+    const n = w * h, R = new Float32Array(n), Gc = new Float32Array(n), Bc = new Float32Array(n), M = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const g = CHM[i * 4] / 255 * H_MAX < 2 ? 1 : 0;
+      M[i] = g; R[i] = A[i * 4] * g; Gc[i] = A[i * 4 + 1] * g; Bc[i] = A[i * 4 + 2] * g;
+    }
+    const blur = (src, r) => {
+      const tmp = new Float32Array(n), out = new Float32Array(n);
+      for (let y = 0; y < h; y++) { let acc = 0; for (let x = -r; x < w; x++) {
+        if (x + r < w) acc += src[y * w + x + r]; if (x - r - 1 >= 0) acc -= src[y * w + x - r - 1]; if (x >= 0) tmp[y * w + x] = acc; } }
+      for (let x = 0; x < w; x++) { let acc = 0; for (let y = -r; y < h; y++) {
+        if (y + r < h) acc += tmp[(y + r) * w + x]; if (y - r - 1 >= 0) acc -= tmp[(y - r - 1) * w + x]; if (y >= 0) out[y * w + x] = acc; } }
+      return out;
+    };
+    const r = 18, bm = blur(M, r), br = blur(R, r), bg = blur(Gc, r), bb = blur(Bc, r);
+    BASE = new Uint8ClampedArray(n * 4);
+    for (let i = 0; i < n; i++) {
+      const m = Math.max(bm[i], 1e-3);
+      BASE[i * 4] = br[i] / m; BASE[i * 4 + 1] = bg[i] / m; BASE[i * 4 + 2] = bb[i] / m; BASE[i * 4 + 3] = 255;
+    }
+  }
+  function shiftPx(hm, B) { return B * hm / (H_FLIGHT - hm) / G_DISPLAY; }
+  function render() {
+    if (!ready) return;
+    const B = +slider.value, n = w * h;
+    const V = new Uint8ClampedArray(BASE);
+    for (let k = 0; k < n; k++) {
+      const i = ORDER[k], hm = CHM[i * 4] / 255 * H_MAX, s = Math.round(shiftPx(hm, B));
+      const x = i % w - s;
+      if (hm < 2) { const j = i * 4; V[j] = A[j]; V[j + 1] = A[j + 1]; V[j + 2] = A[j + 2]; continue; }
+      if (x < 0 || x >= w) continue;
+      const j = (i - s) * 4, a = i * 4;
+      V[j] = A[a]; V[j + 1] = A[a + 1]; V[j + 2] = A[a + 2];
+    }
+    const out = ctx.createImageData(w, h), O = out.data;
+    for (let i = 0; i < n; i++) {
+      const j = i * 4;
+      if (mode === "a") { O[j] = A[j]; O[j + 1] = A[j + 1]; O[j + 2] = A[j + 2]; }
+      else if (mode === "b") { O[j] = V[j]; O[j + 1] = V[j + 1]; O[j + 2] = V[j + 2]; }
+      else { O[j] = A[j]; O[j + 1] = V[j + 1]; O[j + 2] = V[j + 2]; }
+      O[j + 3] = 255;
+    }
+    ctx.putImageData(out, 0, 0);
+  }
+  function readout() {
+    const B = +slider.value, dpx = B * H_TREE / (0.1 * (H_FLIGHT - H_TREE)), m = B * H_TREE / (H_FLIGHT - H_TREE);
+    document.getElementById("readout").innerHTML = T[lang].readout(fmt(B, 0), fmt(dpx, 0), fmt(m, 1));
+  }
+  let pending = false;
+  function schedule() { readout(); if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; render(); }); }
+  slider.addEventListener("input", schedule);
+  document.querySelectorAll(".modes button").forEach(b => b.addEventListener("click", () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll(".modes button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  }));
+  Promise.all([loadImage("assets/hero_rgb.jpg"), loadImage("assets/hero_chm.png")]).then(([rgb, chm]) => {
+    try {
+      A = pixels(rgb); CHM = pixels(chm);
+      const n = w * h, start = new Uint32Array(257);
+      for (let i = 0; i < n; i++) start[CHM[i * 4] + 1]++;
+      for (let v = 1; v <= 256; v++) start[v] += start[v - 1];
+      ORDER = new Uint32Array(n);
+      for (let i = 0; i < n; i++) ORDER[start[CHM[i * 4]]++] = i;
+      groundFill(); ready = true; render();
+    } catch (e) {
+      ctx.drawImage(rgb, 0, 0, w, h);
+      document.querySelector(".modes").hidden = true;
+    }
+  }).catch(() => {});
+
+  // ------------------------------------------------------------------ language
+  function apply(l) {
+    lang = LANGS.includes(l) ? l : "en";
+    const t = T[lang];
+    document.documentElement.lang = lang;
+    document.title = t.brand;
+    document.querySelectorAll("[data-i18n]").forEach(e => { const v = t[e.dataset.i18n]; if (typeof v === "string") e.innerHTML = v; });
+    document.querySelectorAll("[data-i18n-alt]").forEach(e => { e.alt = t[e.dataset.i18nAlt] || ""; });
+    canvas.setAttribute("aria-label", t.canvas);
+    document.querySelectorAll(".langs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    readout(); chartShift(); chartRmse(); chartUav();
+    try { localStorage.setItem("tvt-lang", lang); } catch (e) {}
+  }
+  NARROW.addEventListener("change", () => { chartShift(); chartRmse(); chartUav(); });
+  document.querySelectorAll(".langs button").forEach(b => b.addEventListener("click", () => {
+    apply(b.dataset.lang);
+    try { history.replaceState(null, "", "#" + b.dataset.lang); } catch (e) {}
+  }));
+  let start = (location.hash || "").slice(1);
+  if (!LANGS.includes(start)) { try { start = localStorage.getItem("tvt-lang") || ""; } catch (e) { start = ""; } }
+  if (!LANGS.includes(start)) { const nav = (navigator.language || "en").slice(0, 2).toLowerCase(); start = LANGS.includes(nav) ? nav : "en"; }
+  apply(start);
+})();
+</script>
+</body>
+</html>

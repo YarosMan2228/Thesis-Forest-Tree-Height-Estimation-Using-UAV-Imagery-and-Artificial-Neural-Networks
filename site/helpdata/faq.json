@@ -1,0 +1,366 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "what_upload",
+      "group": "upload",
+      "keywords": {
+        "en": ["upload", "what can", "which data", "input", "start", "use the app", "how to use"],
+        "lv": ["augšupielād", "ko var", "kādus datus", "ievad", "sākt", "kā lietot"],
+        "ru": ["загруз", "что можно", "какие данные", "начать", "как пользоваться", "с чего"]
+      },
+      "q": {
+        "en": "What can I upload?",
+        "lv": "Ko var augšupielādēt?",
+        "ru": "Что можно загрузить?"
+      },
+      "a": {
+        "en": "Two options. <b>Orthophoto</b>: one image that looks straight down (an orthophoto or a drone orthomosaic); you get the height of every crown. <b>Drone photos</b>: a series of 2–20 overlapping nadir photos of one flight; the app aligns each pair on the ground plane, uses parallax and appearance with a thesis model (FT4, FT or T2-R) and joins the views of each tree.",
+        "lv": "Ir divas iespējas. <b>Ortofoto</b>: viens attēls, kas skatās tieši uz leju (ortofoto vai drona ortomozaīka); iegūsiet katra vainaga augstumu. <b>Drona fotogrāfijas</b>: 2–20 pārklājošas viena lidojuma nadīra fotogrāfijas; lietotne savieto pārus pēc zemes plaknes, izmanto paralaksi un izskatu ar darba modeli (FT4, FT vai T2-R) un apvieno katra koka skatus.",
+        "ru": "Есть два варианта. <b>Ортофото</b>: один снимок строго сверху (ортофото или ортомозаика с дрона); вы получите высоту каждой кроны. <b>Снимки с дрона</b>: серия из 2–20 перекрывающихся надирных снимков одного полёта; приложение совмещает пары по плоскости земли, считает высоту моделью из диплома (FT4, FT или T2-R) и собирает виды каждого дерева вместе."
+      }
+    },
+    {
+      "id": "ortho_requirements",
+      "group": "upload",
+      "keywords": {
+        "en": ["orthophoto", "orthomosaic", "resolution", "requirement", "geotiff", "tif", "best image", "size limit"],
+        "lv": ["ortofoto", "ortomozaīk", "izšķirtspēj", "prasīb", "geotiff", "tif", "labākais attēls"],
+        "ru": ["ортофото", "ортомозаик", "разрешени", "требовани", "geotiff", "tif", "какой снимок"]
+      },
+      "q": {
+        "en": "What orthophoto works best?",
+        "lv": "Kāds ortofoto der vislabāk?",
+        "ru": "Какое ортофото подходит лучше всего?"
+      },
+      "a": {
+        "en": "Straight down, in colour (RGB), with leaves on the trees, 2–30 cm per pixel: it is resampled to 10 cm like the training data. A georeferenced GeoTIFF is best: the pixel size is read from the file and the results come with coordinates. JPG and PNG work if you enter the pixel size. Up to 64 ha and 400 MB per file.",
+        "lv": "Tieši no augšas, krāsains (RGB), kokiem ar lapām, 2–30 cm uz pikseli: attēlu pārveido uz 10 cm, tāpat kā apmācības datus. Vislabāk der ģeoreferencēts GeoTIFF: pikseļa izmēru nolasa no faila, un rezultātiem ir koordinātas. JPG un PNG der, ja ievadāt pikseļa izmēru. Līdz 64 ha un 400 MB vienā failā.",
+        "ru": "Строго сверху, цветное (RGB), деревья с листвой, 2–30 см на пиксель: снимок приводится к 10 см, как обучающие данные. Лучше всего — GeoTIFF с привязкой: размер пикселя читается из файла, а у результатов будут координаты. JPG и PNG подходят, если указать размер пикселя. До 64 га и 400 МБ на файл."
+      }
+    },
+    {
+      "id": "pixel_size",
+      "group": "upload",
+      "keywords": {
+        "en": ["pixel size", "gsd", "ground sampling", "cm per pixel", "resolution in metres", "how big is a pixel"],
+        "lv": ["pikseļa izmēr", "gsd", "cm uz pikseli", "cik liels ir pikselis"],
+        "ru": ["размер пикселя", "gsd", "см на пиксель", "разрешение в метрах", "пиксел"]
+      },
+      "q": {
+        "en": "How do I find the pixel size?",
+        "lv": "Kā uzzināt pikseļa izmēru?",
+        "ru": "Как узнать размер пикселя?"
+      },
+      "a": {
+        "en": "A GeoTIFF stores it in the file. For a drone orthomosaic the processing software reports it as GSD, often in cm per pixel: divide by 100 for metres. For a single photo taken straight down: pixel size = flight height ÷ focal length in pixels, for example 50 m ÷ 1906 px ≈ 0.026 m on a DJI Neo 2.",
+        "lv": "GeoTIFF to glabā failā. Drona ortomozaīkai to norāda apstrādes programma kā GSD, bieži cm uz pikseli: metriem daliet ar 100. Vienai fotogrāfijai tieši no augšas: pikseļa izmērs = lidojuma augstums ÷ fokusa attālums pikseļos, piemēram, 50 m ÷ 1906 px ≈ 0,026 m DJI Neo 2 dronam.",
+        "ru": "В GeoTIFF он хранится в файле. Для ортомозаики с дрона его сообщает программа обработки как GSD, часто в см на пиксель: для метров разделите на 100. Для одного снимка строго сверху: размер пикселя = высота полёта ÷ фокусное расстояние в пикселях, например 50 м ÷ 1906 px ≈ 0,026 м для DJI Neo 2."
+      }
+    },
+    {
+      "id": "pair_requirements",
+      "group": "upload",
+      "keywords": {
+        "en": ["drone pair", "two photos", "overlap", "how to fly", "take photos", "flight plan", "hover", "series", "several photos", "many photos", "how many photos"],
+        "lv": ["drona pāri", "divas fotogrāfij", "pārklāj", "kā lidot", "lidot", "augstumā", "uzņemt", "lidojuma plān", "sērij", "vairākas fotogrāfij", "cik fotogrāfij"],
+        "ru": ["пара снимков", "два снимка", "перекрыт", "как летать", "летать", "высоте", "как снимать", "план полёта", "завис", "серия", "серию", "несколько снимков", "сколько снимков", "много снимков"]
+      },
+      "q": {
+        "en": "How should I photograph the trees with a drone?",
+        "lv": "Kā fotografēt kokus ar dronu?",
+        "ru": "Как снимать деревья с дрона?"
+      },
+      "a": {
+        "en": "Fly in a straight line at a constant height (35–50 m above the ground for mature trees; trees ideally below half the flight height), hover 2–3 s before each photo, camera straight down (nadir), zoom 1×, without turning or climbing inside the series. Neighbouring photos should overlap by 80–90 % (about 5 m step on a DJI Neo 2 at 50 m) and show some open ground; every tree should appear in at least three consecutive photos. Upload 2–20 original JPEGs named in flight order: the app uses pairs with steps 1 and 2, sets z₀ = 0 on the pair's ground plane and averages each tree over its usable pairs.",
+        "lv": "Lidojiet taisnā līnijā nemainīgā augstumā (pieaugušiem kokiem 35–50 m virs zemes; vēlams, lai koki nepārsniegtu pusi lidojuma augstuma), pirms katra kadra 2–3 s karājieties uz vietas, kamera tieši uz leju (nadīrā), tālummaiņa 1×, bez pagriezieniem un kāpuma sērijas laikā. Blakus kadriem jāpārklājas par 80–90 % (solis ≈ 5 m DJI Neo 2 dronam 50 m augstumā), un jābūt redzamai zemei; katram kokam jābūt vismaz trijos kadros pēc kārtas. Augšupielādējiet 2–20 oriģinālos JPEG failus lidojuma secībā: lietotne izmanto pārus ar soli 1 un 2, zemes līmeni z₀ = 0 un koka vidējo pa derīgajiem pāriem.",
+        "ru": "Летите по прямой на постоянной высоте (для взрослых деревьев 35–50 м над землёй; желательно, чтобы деревья не превышали половины высоты полёта), перед каждым кадром зависайте на 2–3 с, камера строго вниз (надир), зум 1×, без разворотов и подъёма внутри серии. Соседние кадры должны перекрываться на 80–90 % (шаг ≈ 5 м на DJI Neo 2 с 50 м) и показывать открытую землю; каждое дерево — минимум на трёх кадрах подряд. Загрузите 2–20 оригиналов JPEG в порядке полёта: приложение берёт пары с шагом 1 и 2, использует плоскость земли z₀ = 0 и усредняет высоту дерева по его пригодным парам."
+      }
+    },
+    {
+      "id": "flight_height",
+      "group": "upload",
+      "keywords": {
+        "en": ["flight height", "altitude", "height above ground", "how high", "barometer"],
+        "lv": ["lidojuma augstum", "augstums virs zemes", "cik augstu", "barometr"],
+        "ru": ["высота полёта", "высота полета", "высоту полёта", "над землёй", "над землей", "барометр", "как высоко"]
+      },
+      "q": {
+        "en": "Which flight height should I enter?",
+        "lv": "Kādu lidojuma augstumu ievadīt?",
+        "ru": "Какую высоту полёта указывать?"
+      },
+      "a": {
+        "en": "The height of the camera above the ground under the trees, in metres: the drone's relative altitude if it took off at the same elevation nearby. Leave it empty for flat DJI flights (each pair uses the mean XMP RelativeAltitude); enter it manually if the terrain under the trees is higher or lower than the take-off point. Tree heights scale directly with H.",
+        "lv": "Kameras augstums virs zemes zem kokiem metros: drona relatīvais augstums, ja tas pacēlās līdzīgā līmenī tuvumā. Līdzenos DJI lidojumos atstājiet lauku tukšu (katrs pāris izmanto XMP RelativeAltitude vidējo); ievadiet manuāli, ja reljefs zem kokiem atšķiras no pacelšanās vietas. Koku augstumi tieši atkarīgi no H.",
+        "ru": "Высота камеры над землёй под деревьями, в метрах: относительная высота дрона, если он взлетал на том же уровне поблизости. На ровных участках с DJI поле можно оставить пустым (каждая пара возьмёт среднее RelativeAltitude из XMP); укажите высоту вручную, если земля под деревьями выше или ниже точки взлёта. Высоты деревьев напрямую зависят от H."
+      }
+    },
+    {
+      "id": "camera_file",
+      "group": "upload",
+      "keywords": {
+        "en": ["camera file", "camera json", "calibration", "chessboard", "distortion", "focal length"],
+        "lv": ["kameras fail", "camera json", "kalibr", "šaha galdiņ", "kropļojum", "fokusa attālum"],
+        "ru": ["файл камеры", "camera json", "калибровк", "шахматн", "дисторси", "фокусн"]
+      },
+      "q": {
+        "en": "What is the camera file?",
+        "lv": "Kas ir kameras fails?",
+        "ru": "Что такое файл камеры?"
+      },
+      "a": {
+        "en": "An optional calibration of your drone's camera (focal length and lens distortion) saved as <code>camera.json</code> by the project's <code>calibrate-camera</code> command. For DJI Neo 2 and similar low-distortion cameras it is not required: the app reads the focal length from EXIF (1906 px at 4000×3000) and still aligns every pair on the ground plane, rejecting pairs with rotation > 10°, tilt > 15° or fewer than 30 ground inliers. Upload <code>camera.json</code> when using a camera with noticeable barrel distortion.",
+        "lv": "Neobligāta drona kameras kalibrācija (fokusa attālums un objektīva kropļojumi), ko izveido projekta komanda <code>calibrate-camera</code> failā <code>camera.json</code>. DJI Neo 2 un citām kamerām ar mazu distorciju tas nav vajadzīgs: lietotne nolasa fokusa attālumu no EXIF (1906 px pie 4000×3000) un tāpat savieto katru pāri pēc zemes plaknes, atsijājot pārus ar pagriezienu > 10°, slīpumu > 15° vai < 30 zemes punktiem. Pievienojiet <code>camera.json</code>, ja objektīvam ir izteikti kropļojumi.",
+        "ru": "Необязательная калибровка камеры дрона (фокусное расстояние и дисторсия объектива) в файле <code>camera.json</code> от команды <code>calibrate-camera</code>. Для DJI Neo 2 и других камер с малой дисторсией она не требуется: приложение само читает фокусное расстояние из EXIF (1906 px при 4000×3000) и всё равно совмещает каждую пару по плоскости земли, отбрасывая пары с разворотом > 10°, наклоном > 15° или меньше 30 точек земли. Загружайте <code>camera.json</code> для объективов с заметной дисторсией."
+      }
+    },
+    {
+      "id": "accuracy",
+      "group": "results",
+      "keywords": {
+        "en": ["accura", "error", "precise", "how good", "rmse", "reliable", "trust"],
+        "lv": ["precizitāt", "kļūd", "cik labi", "rmse", "uzticam"],
+        "ru": ["точност", "ошибк", "насколько", "rmse", "довер", "погрешност"]
+      },
+      "q": {
+        "en": "How accurate is it?",
+        "lv": "Cik precīzi tas ir?",
+        "ru": "Насколько это точно?"
+      },
+      "a": {
+        "en": "On held-out NEON aerial tiles: 2.21 m RMSE (MAE 1.67 m, 68 % within 2 m; appearance network alone ~2.3 m; crown-area allometry 4.39 m). On own DJI Neo 2 flights: in Uzvaras park (306 trees, held-out final test) fine-tuned <b>FT</b> reached <b>4.05 m</b> RMSE vs 6.16 m for frozen K2 and 5.90 m for OpenDroneMap photogrammetry; in LĢIA forest (352 trees, 2023 lidar) <b>FT4</b> reached <b>7.29 m</b> vs 9.21 m for K2, 9.62 m for a constant and 8.14 m for photogrammetry. On public OFO UAV plots (456 field-measured trees): 4.88 m after fine-tuning vs 4.03 m for photogrammetry. Caveat: fine-tuned models overestimate short 3–10 m trees by 5–7 m; frozen T2-R underestimates tall trees (> 15 m). Against forestry norms, the method is suited to stand mean height (±10 % on all 10 NEON tiles and 2 of 4 own sites) rather than replacing single-tree field measurement.",
+        "lv": "NEON aerofotogrāfiju atdalītajos kvadrātos: 2,21 m RMSE (MAE 1,67 m, 68 % līdz 2 m; tikai izskata tīklam ~2,3 m; vainaga laukuma alometrijai 4,39 m). Autora DJI Neo 2 lidojumos: Uzvaras parkā (306 koki, gala tests) papildapmācītais <b>FT</b> sasniedza <b>4,05 m</b> RMSE pret 6,16 m iesaldētajam K2 un 5,90 m OpenDroneMap fotogrammetrijai; LĢIA mežā (352 koki, 2023. g. lidars) <b>FT4</b> sasniedza <b>7,29 m</b> pret 9,21 m K2, 9,62 m konstantei un 8,14 m fotogrammetrijai. Publiskajos OFO drona laukumos (456 lauka mērīti koki): 4,88 m pēc papildapmācības pret 4,03 m fotogrammetrijai. Ierobežojums: papildapmācītie modeļi par 5–7 m pārnovērtē 3–10 m kokus, bet iesaldētais T2-R pazemina augstus kokus (> 15 m). Pret meža inventarizācijas normām metode vairāk der audzes vidējam augstumam (±10 % visos 10 NEON kvadrātos un 2 no 4 paša vietām), nevis atsevišķu koku mērījumu aizstāšanai.",
+        "ru": "На отложенных тайлах NEON: RMSE 2,21 м (MAE 1,67 м, 68 % в пределах 2 м; одна сеть вида ~2,3 м; аллометрия по площади кроны 4,39 м). На своих полётах DJI Neo 2: в парке Победы (306 деревьев, итоговый тест) дообученная <b>FT</b> дала <b>4,05 м</b> против 6,16 м у замороженной K2 и 5,90 м у фотограмметрии OpenDroneMap; в лесу LĢIA (352 дерева, лидар 2023 г.) <b>FT4</b> дала <b>7,29 м</b> против 9,21 м у K2, 9,62 м у константы и 8,14 м у фотограмметрии. На публичных снимках OFO (456 деревьев с полевыми высотами): 4,88 м после дообучения против 4,03 м у фотограмметрии. Ограничения: дообученные модели завышают деревья 3–10 м на 5–7 м, а замороженная T2-R занижает высокие (> 15 м). По лесным нормам метод ближе к оценке средней высоты насаждения (±10 % на всех 10 плитках NEON и 2 из 4 своих участков), чем к замене замера каждого дерева."
+      }
+    },
+    {
+      "id": "which_trees",
+      "group": "results",
+      "keywords": {
+        "en": ["which trees", "young trees", "small trees", "leafless", "winter", "conifer", "species"],
+        "lv": ["kādi koki", "jaun", "mazi koki", "bez lapām", "ziem", "skujkok", "sug"],
+        "ru": ["какие деревья", "молод", "маленьк", "без листьев", "зим", "хвойн", "пород"]
+      },
+      "q": {
+        "en": "Which trees does it work for?",
+        "lv": "Kādiem kokiem tas der?",
+        "ru": "Для каких деревьев это работает?"
+      },
+      "a": {
+        "en": "Trees taller than 3 m with visible crowns. Young trees of 1–3 m and winter/snow scenes were not in the training data, and fine-tuned FT/FT4 models overestimate short 3–10 m trees by 5–7 m (most fine-tuning trees in Riga were 10–25 m). Crowns at the image edge or partly hidden under taller neighbours are less reliable.",
+        "lv": "Kokiem, kas augstāki par 3 m, ar redzamiem vainagiem. Jauni koki 1–3 m un ziemas/sniega skati apmācības datos nebija, un papildapmācītie FT/FT4 modeļi par 5–7 m pārnovērtē 3–10 m kokus (vairums Rīgas apmācības koku bija 10–25 m augsti). Vainagi kadra malā vai zem augstākiem kaimiņiem ir mazāk uzticami.",
+        "ru": "Для деревьев выше 3 м с видимыми кронами. Молодых деревьев 1–3 м и зимних сцен со снегом в обучении не было, а дообученные модели FT/FT4 завышают низкие деревья 3–10 м на 5–7 м (большинство деревьев дообучения в Риге были 10–25 м). Кроны на краю кадра или под более высокими соседями менее надёжны."
+      }
+    },
+    {
+      "id": "read_results",
+      "group": "results",
+      "keywords": {
+        "en": ["result", "table", "colour", "color", "legend", "box", "confidence", "score", "edge"],
+        "lv": ["rezultāt", "tabul", "krās", "leģend", "rāmj", "ticamīb", "mal"],
+        "ru": ["результат", "таблиц", "цвет", "легенд", "рамк", "уверенност", "край"]
+      },
+      "q": {
+        "en": "How do I read the results?",
+        "lv": "Kā lasīt rezultātus?",
+        "ru": "Как читать результаты?"
+      },
+      "a": {
+        "en": "Every detected crown gets a box coloured by its height (legend under the image) and a row in the table. <b>Orthophoto</b>: height in metres, detection confidence (0–1) and crown width; crowns marked <i>edge</i> lie near the border of the image, where the model sees only part of their surroundings, and crowns marked <i>outside image</i> have more than 20 % of the model window empty or outside the image and get no height, as in the thesis. <b>Drone photos</b>: the table lists trees. The boxes of one crown in different photos are joined into one tree of one colour; its height is the mean over its pairs, ± their spread, with the numbers of photos and pairs. A pair whose model window lies more than 20 % outside a photo is not used; trees left without pairs are marked <i>edge only</i>. The arrows above the image go through the photos; click a row, or select it and press Enter, to find the tree.",
+        "lv": "Katrs atrastais vainags saņem rāmi, iekrāsotu pēc augstuma (leģenda zem attēla), un rindu tabulā. <b>Ortofoto</b>: augstums metros, atrašanas ticamība (0–1) un vainaga platums; ar <i>mala</i> atzīmētie vainagi atrodas pie attēla malas, kur modelis redz tikai daļu apkārtnes, bet ar <i>ārpus attēla</i> atzīmētajiem vairāk nekā 20 % modeļa loga ir tukši vai ārpus attēla, un tie augstumu nesaņem, kā diplomdarbā. <b>Drona fotogrāfijas</b>: tabulā ir koki. Viena vainaga rāmji dažādās fotogrāfijās apvienoti vienā kokā ar vienu krāsu; tā augstums ir vidējais pa tā pāriem, ± to izkliede, ar fotogrāfiju un pāru skaitu. Pāris, kura modeļa logs vairāk nekā par 20 % iziet ārpus fotogrāfijas, netiek izmantots; koki, kam pāru nepaliek, atzīmēti ar <i>tikai malā</i>. Ar bultām virs attēla pārslēdziet fotogrāfijas; noklikšķiniet uz rindas vai izvēlieties to un nospiediet Enter, lai atrastu koku.",
+        "ru": "Каждая найденная крона получает рамку, окрашенную по высоте (легенда под снимком), и строку в таблице. <b>Ортофото</b>: высота в метрах, уверенность обнаружения (0–1) и ширина кроны; кроны с пометкой <i>край</i> лежат у границы снимка, где модель видит лишь часть окружения, а у крон с пометкой <i>за краем снимка</i> больше 20 % окна модели пусто или за краем снимка, и высоты они не получают, как в дипломе. <b>Снимки с дрона</b>: в таблице — деревья. Рамки одной кроны на разных снимках собраны в одно дерево одного цвета; его высота — среднее по его парам, ± их разброс, с числом снимков и пар. Пара, у которой окно модели больше чем на 20 % выходит за снимок, в расчёт не идёт; деревья, у которых пар не осталось, помечены <i>только у края</i>. Стрелками над снимком листайте снимки; нажмите на строку или выберите её и нажмите Enter, чтобы найти дерево."
+      }
+    },
+    {
+      "id": "missing_crowns",
+      "group": "troubleshooting",
+      "keywords": {
+        "en": ["missing", "not found", "no crowns", "few trees", "threshold", "not detected", "no trees"],
+        "lv": ["trūkst", "nav atrast", "nav vainagu", "maz koku", "slieksn"],
+        "ru": ["не нашл", "нет крон", "мало деревьев", "порог", "не найден", "пропуск"]
+      },
+      "q": {
+        "en": "Why are some trees missing?",
+        "lv": "Kāpēc daži koki trūkst?",
+        "ru": "Почему некоторые деревья не найдены?"
+      },
+      "a": {
+        "en": "The crown detector (DeepForest) keeps boxes whose confidence is above the threshold, 0.5 by default: the models were trained and tested on such crowns. Lower it under <i>More settings</i> to find more crowns, at the cost of more false boxes. With drone photos the crowns are searched in every photo; a tree seen only near the edges of the photos gets no height.",
+        "lv": "Vainagu meklētājs (DeepForest) patur rāmjus, kuru ticamība pārsniedz slieksni, pēc noklusējuma 0,5: ar šādiem vainagiem modeļi tika apmācīti un pārbaudīti. Samaziniet to sadaļā <i>Citi iestatījumi</i>, lai atrastu vairāk vainagu, taču būs arī vairāk kļūdainu rāmju. Drona fotogrāfijās vainagus meklē katrā fotogrāfijā; koks, kas redzams tikai pie fotogrāfiju malām, augstumu nesaņem.",
+        "ru": "Детектор крон (DeepForest) оставляет рамки с уверенностью выше порога, по умолчанию 0,5: на таких кронах модели обучались и проверялись. Уменьшите его в разделе <i>Ещё настройки</i>, чтобы найти больше крон, ценой лишних рамок. На снимках с дрона кроны ищутся на каждом снимке; дерево, видное только у краёв снимков, остаётся без высоты."
+      }
+    },
+    {
+      "id": "export",
+      "group": "results",
+      "keywords": {
+        "en": ["download", "export", "csv", "geojson", "qgis", "excel", "save"],
+        "lv": ["lejupielād", "eksport", "csv", "geojson", "qgis", "excel", "saglabā"],
+        "ru": ["скача", "экспорт", "csv", "geojson", "qgis", "excel", "сохран"]
+      },
+      "q": {
+        "en": "How do I download the results?",
+        "lv": "Kā lejupielādēt rezultātus?",
+        "ru": "Как скачать результаты?"
+      },
+      "a": {
+        "en": "The CSV buttons give tables for Excel or QGIS. Orthophoto: one row per crown, and for a georeferenced GeoTIFF also GeoJSON, a point per crown in WGS 84, which opens directly in QGIS or on geojson.io. Drone photos: the trees (one row per tree), every pair (each crown in each pair, with stereo/appearance branch outputs, gate weight α and outside window shares) and the pairs of photos with their geometry.",
+        "lv": "Pogas CSV dod tabulas Excel vai QGIS programmai. Ortofoto: rinda katram vainagam, un ģeoreferencētam GeoTIFF arī GeoJSON — punkts katram vainagam WGS 84, ko var atvērt tieši QGIS programmā vai vietnē geojson.io. Drona fotogrāfijas: koki (rinda katram kokam), katrs pāris (ar stereo un izskata zaru novērtējumiem, vārtu svaru α un loga daļu ārpus kadra) un fotogrāfiju pāri ar to ģeometriju.",
+        "ru": "Кнопки CSV дают таблицы для Excel или QGIS. Ортофото: строка на каждую крону, а для GeoTIFF с привязкой ещё и GeoJSON — точка на каждую крону в WGS 84, открывается прямо в QGIS или на geojson.io. Снимки с дрона: деревья (строка на дерево), каждая пара (с выходами стерео- и ветви вида, весом затвора α и долей окна за кадром) и пары снимков с их геометрией."
+      }
+    },
+    {
+      "id": "privacy",
+      "group": "about",
+      "keywords": {
+        "en": ["privacy", "where do my", "stored", "delete", "cloud", "send", "sent", "internet", "anywhere", "who can see", "safe"],
+        "lv": ["privātum", "kur nonāk", "glabā", "dzēs", "mākon", "sūta", "nosūt", "internet", "kas redz", "droš"],
+        "ru": ["конфиденц", "куда попадают", "хран", "удал", "облак", "отправ", "интернет", "кто увидит", "безопас"]
+      },
+      "q": {
+        "en": "Where do my photos go?",
+        "lv": "Kur nonāk manas fotogrāfijas?",
+        "ru": "Куда попадают мои снимки?"
+      },
+      "a": {
+        "en": "Your images stay on this computer: the app runs here and sends them nowhere. The uploaded files are deleted as soon as the result is ready; the results (previews and tables) are kept in a local folder for 24 hours and then deleted (the app checks every hour). DeepForest weights are downloaded once from Hugging Face if not already cached locally; the pages load their fonts from Google Fonts.",
+        "lv": "Jūsu attēli paliek šajā datorā: lietotne darbojas šeit un tos nekur nesūta. Augšupielādētie faili tiek izdzēsti, tiklīdz rezultāts ir gatavs; rezultāti (priekšskatījumi un tabulas) tiek glabāti vietējā mapē 24 stundas un pēc tam izdzēsti (lietotne to pārbauda ik stundu). DeepForest svari tiek lejupielādēti vienreiz no Hugging Face, ja to vēl nav kešatmiņā; lapas ielādē fontus no Google Fonts.",
+        "ru": "Ваши снимки остаются на этом компьютере: приложение работает здесь и никуда их не отправляет. Загруженные файлы удаляются, как только готов результат; результаты (превью и таблицы) хранятся в локальной папке 24 часа, а затем удаляются (приложение проверяет это каждый час). Веса DeepForest скачиваются один раз с Hugging Face, если их ещё нет в локальном кеше; страницы загружают шрифты с Google Fonts."
+      }
+    },
+    {
+      "id": "slow",
+      "group": "troubleshooting",
+      "keywords": {
+        "en": ["slow", "long", "takes time", "waiting", "stuck", "speed"],
+        "lv": ["lēn", "ilgi", "gaid", "iestrēdz", "ātrum"],
+        "ru": ["медленн", "долго", "жду", "завис", "скорост"]
+      },
+      "q": {
+        "en": "Why does it take long?",
+        "lv": "Kāpēc tas notiek ilgi?",
+        "ru": "Почему это долго?"
+      },
+      "a": {
+        "en": "The first request loads the models (and caches DeepForest once if missing), which can take up to a minute. After that, an orthophoto takes about a second per hectare on a laptop GPU (RTX 3060), and a series of full-resolution 4000×3000 DJI Neo 2 photos takes roughly 15–40 s depending on the number of frames and crowns (much longer on CPU). Images larger than 64 ha are refused.",
+        "lv": "Pirmais pieprasījums ielādē modeļus (un vienreiz saglabā kešā DeepForest, ja tā trūkst), tas var aizņemt līdz minūtei. Pēc tam ortofoto aizņem apmēram sekundi uz hektāru portatīvā datora GPU (RTX 3060), bet pilna izmēra 4000×3000 DJI Neo 2 fotogrāfiju sērija — aptuveni 15–40 s atkarībā no kadru un vainagu skaita (uz CPU daudz ilgāk). Attēlus virs 64 ha nepieņem.",
+        "ru": "Первый запрос загружает модели (и один раз кеширует DeepForest, если его нет), это может занять до минуты. Дальше ортофото считается около секунды на гектар на видеокарте ноутбука (RTX 3060), а серия полноразмерных снимков DJI Neo 2 (4000×3000) — примерно 15–40 с в зависимости от числа кадров и крон (на процессоре намного дольше). Снимки больше 64 га не принимаются."
+      }
+    },
+    {
+      "id": "align_error",
+      "group": "troubleshooting",
+      "keywords": {
+        "en": ["could not be aligned", "align", "matches", "no overlap", "failed"],
+        "lv": ["nevarēja savietot", "savieto", "sakritīb", "nav pārklāj", "neizdevās"],
+        "ru": ["не удалось совместить", "совмест", "совмещ", "выравнив", "совпаден", "нет перекрыт", "не удалось"]
+      },
+      "q": {
+        "en": "The photos could not be aligned — what now?",
+        "lv": "Fotogrāfijas nevarēja savietot — ko darīt?",
+        "ru": "Снимки не удалось совместить — что делать?"
+      },
+      "a": {
+        "en": "Two photos need a large common area with ground texture that can be matched. Pairs that cannot be used are skipped and listed under “Pairs of photos” with the reason; the error appears only when no pair works. A pair is skipped when the camera turned more than 10°, the ground plane looks tilted more than 15°, or fewer than 30 ground points match. Check that the photos are from one straight nadir flight in order, overlap by at least 60–80 % and show some open ground. Water, snow, fog and blurred photos fail.",
+        "lv": "Divām fotogrāfijām vajadzīga liela kopīga daļa ar zemes tekstūru, ko var sasaistīt. Pārus, ko nevar izmantot, izlaiž un parāda sadaļā “Fotogrāfiju pāri” ar iemeslu; kļūda rodas tikai tad, ja neder neviens pāris. Pāri izlaiž, ja kamera pagriezusies vairāk par 10°, zemes plakne sasvērusies vairāk par 15° vai uz zemes sakrīt mazāk nekā 30 punktu. Pārbaudiet, vai fotogrāfijas ir no viena taisna nadīra lidojuma secībā, pārklājas vismaz par 60–80 % un tajās redzama zeme. Ūdens, sniegs, migla un izplūdušas fotogrāfijas neder.",
+        "ru": "Двум снимкам нужна большая общая область с текстурой земли, которую можно сопоставить. Пары, которые нельзя использовать, пропускаются и видны в разделе «Пары снимков» с причиной; ошибка появляется, только если не подошла ни одна пара. Пара пропускается, если камера повернулась больше чем на 10°, плоскость земли наклонена больше чем на 15° или на земле совпало меньше 30 точек. Проверьте, что снимки из одного прямого надирного пролёта по порядку, перекрываются минимум на 60–80 % и на них видна земля. Вода, снег, туман и смазанные снимки не подходят."
+      }
+    },
+    {
+      "id": "expired_link",
+      "group": "troubleshooting",
+      "keywords": {
+        "en": ["link", "gone", "result gone", "results gone", "expired", "no longer", "disappeared", "bookmark"],
+        "lv": ["saite", "saiti", "pazud", "pazuda rezultāt", "rezultāts pazud", "vairs nedarbojas", "vairs neatveras", "grāmatzīm"],
+        "ru": ["ссылк", "пропал", "пропал результат", "результат пропал", "исчез", "не открывается", "устарел", "закладк"]
+      },
+      "q": {
+        "en": "My result link no longer works",
+        "lv": "Rezultāta saite vairs nedarbojas",
+        "ru": "Ссылка на результат больше не работает"
+      },
+      "a": {
+        "en": "Results are kept on this computer for 24 hours and then deleted; the app checks every hour. Download the CSV or GeoJSON files to keep a result. A link also stops working if the app was closed while a series was still running: start run_app.cmd and run the series again.",
+        "lv": "Rezultāti šajā datorā tiek glabāti 24 stundas un pēc tam izdzēsti; lietotne to pārbauda ik stundu. Lai rezultātu saglabātu, lejupielādējiet CSV vai GeoJSON failus. Saite pārstāj darboties arī tad, ja lietotne tika aizvērta, kamēr sērija vēl tika apstrādāta: palaidiet run_app.cmd un apstrādājiet sēriju vēlreiz.",
+        "ru": "Результаты хранятся на этом компьютере 24 часа, затем удаляются; приложение проверяет это каждый час. Чтобы сохранить результат, скачайте файлы CSV или GeoJSON. Ссылка перестаёт работать и тогда, когда приложение закрыли, пока серия ещё считалась: запустите run_app.cmd и отправьте серию заново."
+      }
+    },
+    {
+      "id": "what_parallax",
+      "group": "about",
+      "keywords": {
+        "en": ["parallax", "how does it work", "stereo", "method", "idea"],
+        "lv": ["paralakse", "paralaks", "kā tas darbojas", "stereo", "metod", "ideja"],
+        "ru": ["параллакс", "как это работает", "стерео", "метод", "идея"]
+      },
+      "q": {
+        "en": "What is parallax?",
+        "lv": "Kas ir paralakse?",
+        "ru": "Что такое параллакс?"
+      },
+      "a": {
+        "en": "The shift of an object between two viewpoints. A tall crown moves more between two photos than the ground below it, so the shift gives its height: h = d·g·H / (B + d·g) for DTM-orthorectified pairs, or Z = f·B/d, h = H − Z for perspective drone pairs. The picture on the <a href=\"/\">About</a> page shows it.",
+        "lv": "Objekta nobīde starp diviem skatu punktiem. Augsts vainags starp divām fotogrāfijām pārvietojas vairāk nekā zeme zem tā, tāpēc nobīde dod tā augstumu: h = d·g·H / (B + d·g) pēc DTM ortotransformētiem pāriem vai Z = f·B/d, h = H − Z perspektīviem drona pāriem. To rāda attēls lapā <a href=\"/\">Par projektu</a>.",
+        "ru": "Сдвиг предмета между двумя точками съёмки. Высокая крона между двумя снимками сдвигается сильнее земли под ней, поэтому сдвиг даёт её высоту: h = d·g·H / (B + d·g) для пар на DTM или Z = f·B/d, h = H − Z для перспективных пар с дрона. Это показывает картинка на странице <a href=\"/\">О проекте</a>."
+      }
+    },
+    {
+      "id": "models",
+      "group": "about",
+      "keywords": {
+        "en": ["which model", "network", "neural", "resnet", "t2", "ft4", "t2r", "trained on"],
+        "lv": ["kāds modelis", "tīkl", "neiron", "resnet", "t2", "ft4", "t2r", "apmācīt"],
+        "ru": ["какая модель", "сеть", "нейросет", "resnet", "t2", "ft4", "t2r", "обучен"]
+      },
+      "q": {
+        "en": "Which model is used?",
+        "lv": "Kāds modelis tiek izmantots?",
+        "ru": "Какая модель используется?"
+      },
+      "a": {
+        "en": "<b>Orthophoto mode:</b> the appearance network (ResNet-50, <code>single_image_multi5</code>) trained on five NEON sites with lidar heights. <b>Drone photos mode:</b> choose among three verified thesis hybrids (RAFT stereo branch + ResNet-50 appearance branch + gate, all verified by SHA-256): <b>FT4</b> (default, fine-tuned on all four Riga DJI Neo 2 sites, tested on LĢIA forest: 7.29 m RMSE), <b>FT</b> (fine-tuned on three Riga sites, passed the held-out Uzvaras park test: 4.05 m), or <b>T2-R</b> (frozen zero-shot model trained on rendered NEON pairs with texture coarsening).",
+        "lv": "<b>Ortofoto režīmā:</b> izskata tīkls (ResNet-50, <code>single_image_multi5</code>), apmācīts uz piecām NEON teritorijām ar lidara augstumiem. <b>Drona fotogrāfiju režīmā:</b> izvēle starp trim pārbaudītiem darba hibrīdiem (RAFT stereo zars + ResNet-50 izskata zars + vārti, kontrolēti ar SHA-256): <b>FT4</b> (noklusējums, papildapmācīts visās četrās Rīgas DJI Neo 2 vietās, pārbaudīts LĢIA mežā: 7,29 m RMSE), <b>FT</b> (trīs Rīgas vietas, Uzvaras parka gala tests: 4,05 m) vai <b>T2-R</b> (iesaldēts modelis bez pielāgošanas uz atveidotiem NEON pāriem ar tekstūras rupjināšanu).",
+        "ru": "<b>В режиме ортофото:</b> сеть по виду кроны (ResNet-50, <code>single_image_multi5</code>), обученная на пяти станциях NEON с лидарными высотами. <b>В режиме снимков с дрона:</b> выбор из трёх проверенных гибридов диплома (стерео-ветвь RAFT + ветвь вида ResNet-50 + затвор, все проверяются по SHA-256): <b>FT4</b> (по умолчанию, дообучена на всех четырёх рижских участках DJI Neo 2, проверена в лесу LĢIA: RMSE 7,29 м), <b>FT</b> (три рижских участка, итоговый тест парка Победы: 4,05 м) или <b>T2-R</b> (замороженная модель без дообучения на отрисованных парах NEON с огрублением текстуры)."
+      }
+    },
+    {
+      "id": "formats",
+      "group": "upload",
+      "keywords": {
+        "en": ["format", "file type", "jpg", "png", "which files", "accepted"],
+        "lv": ["format", "faila tip", "jpg", "png", "kādi faili"],
+        "ru": ["формат", "тип файла", "jpg", "png", "какие файлы"]
+      },
+      "q": {
+        "en": "Which files are accepted?",
+        "lv": "Kādi faili der?",
+        "ru": "Какие файлы принимаются?"
+      },
+      "a": {
+        "en": "Orthophoto: GeoTIFF (.tif), JPG or PNG (up to 400 MB). Drone photos: 2–20 JPG (or PNG, TIFF) photos (up to 100 MB each) and, optionally, camera.json (up to 64 KB).",
+        "lv": "Ortofoto: GeoTIFF (.tif), JPG vai PNG (līdz 400 MB). Drona fotogrāfijas: 2–20 JPG (vai PNG, TIFF) fotogrāfijas (līdz 100 MB katra) un, ja vēlaties, camera.json (līdz 64 KB).",
+        "ru": "Ортофото: GeoTIFF (.tif), JPG или PNG (до 400 МБ). Снимки с дрона: 2–20 фото JPG (или PNG, TIFF, до 100 МБ каждое) и, по желанию, camera.json (до 64 КБ)."
+      }
+    },
+    {
+      "id": "server",
+      "group": "troubleshooting",
+      "keywords": {
+        "en": ["server", "not running", "offline", "cannot connect", "start the app", "install"],
+        "lv": ["server", "nedarbojas", "nevar pieslēgt", "palaist", "instalē"],
+        "ru": ["сервер", "не запущен", "не работает", "не подключ", "запустить", "установ"]
+      },
+      "q": {
+        "en": "The app says the server is not running",
+        "lv": "Lietotne saka, ka serveris nedarbojas",
+        "ru": "Приложение пишет, что сервер не запущен"
+      },
+      "a": {
+        "en": "The app needs its local server with the models. On Windows double-click <code>run_app.cmd</code> in the site folder. Otherwise run <code>python -m server --repo \"path to the main repository\"</code> there with the Python environment of the main repository and open the address it prints, usually <code>http://127.0.0.1:8765/app</code>. Keep that window open: closing it stops the app.",
+        "lv": "Lietotnei vajadzīgs vietējais serveris ar modeļiem. Windows datorā vietnes mapē veiciet dubultklikšķi uz <code>run_app.cmd</code>. Citādi palaidiet tur <code>python -m server --repo \"ceļš uz galveno repozitoriju\"</code> ar galvenā repozitorija Python vidi un atveriet adresi, ko tas izdrukā, parasti <code>http://127.0.0.1:8765/app</code>. Neaizveriet šo logu: tad lietotne apstājas.",
+        "ru": "Приложению нужен локальный сервер с моделями. В Windows дважды щёлкните <code>run_app.cmd</code> в папке сайта. Иначе запустите там <code>python -m server --repo \"путь к основному репозиторию\"</code> с Python-окружением основного репозитория и откройте адрес, который он напишет, обычно <code>http://127.0.0.1:8765/app</code>. Не закрывайте это окно: без него приложение останавливается."
+      }
+    }
+  ]
+}
