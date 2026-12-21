@@ -1,0 +1,46 @@
+# Option (b), journal 395 (T1): the stereo branch trained on rendered DTM-orthorectified pairs with TRUE height parallax
+# (data/neon_multi5_render, treeheight.data.render).  Starts from the RAFT weights (FlyingChairs + FlyingThings3D), not
+# from any NEON-trained stereo branch: on the parallax-free NEON L1 pairs those learned an appearance regression
+# (journal 389).  Pairs, baselines, geometry and losses as configs/multi_baseline.yaml; lr of a first run (1e-4).
+data:
+  root: data/neon_multi5_render
+  num_workers: 8
+  augment: true
+  target_baseline_m: 300.0
+  pairs_per_tree: 3
+  baseline_range_m: [200.0, 500.0]
+
+model:
+  variant: large
+  pretrained: C_T_V2
+  iters_flow: 6
+  iters_disp: 8
+
+geometry:
+  model: ortho_dtm
+  altitude_m: 1000.0
+  gsd_m: 0.1
+  baseline_m: 400.0
+  offset_height_m: 12.0
+  z1_region: bbox
+  z0_mode: zero
+  ring_px: 16
+
+loss:
+  berhu_c: 0.2
+  lambda_flow: 0.1
+  lambda_dense: 0.5
+  lambda_disp_photo: 0.0
+  sequence_gamma: 0.8
+
+train:
+  epochs: 6
+  batch_size: 8
+  accumulate_steps: 1
+  lr: 1.0e-4
+  amp: true
+  init_from: ''
+  out_dir: runs/render_stereo_v1
+  log_every: 50
+  early_stop_patience: 3
+  seed: 0

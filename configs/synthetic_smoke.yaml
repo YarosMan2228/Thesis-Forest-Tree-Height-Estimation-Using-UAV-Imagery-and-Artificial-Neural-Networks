@@ -1,0 +1,36 @@
+# End-to-end check on the synthetic dataset (fits a 6 GB laptop GPU).
+data:
+  root: data/synthetic
+  num_workers: 2
+  augment: true
+
+model:
+  variant: large
+  pretrained: C_T_V2
+  iters_flow: 6
+  iters_disp: 8
+
+geometry:
+  model: ortho_dtm
+  altitude_m: 1000.0
+  gsd_m: 0.1
+  baseline_m: 370.0
+  z1_region: bbox
+  ring_px: 16
+
+loss:
+  berhu_c: 0.2
+  lambda_flow: 0.1
+  sequence_gamma: 0.8
+  lambda_disp_photo: 0.0
+  lambda_dense: 0.0
+
+train:
+  epochs: 8
+  batch_size: 4
+  accumulate_steps: 2
+  lr: 1.0e-4
+  amp: true
+  out_dir: runs/synthetic_smoke
+  log_every: 10
+  early_stop_patience: 5

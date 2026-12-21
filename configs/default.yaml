@@ -1,0 +1,61 @@
+# Thesis specification (chapters 4.7 and 5.4) for NEON data.
+data:
+  root: data/dataset
+  patch_size: 256
+  margin_px: 32
+  edge_margin_px: 16
+  min_score: 0.5
+  min_height_m: 3.0
+  max_height_m: 60.0
+  max_bad_pixel_frac: 0.2
+  split_fractions: [0.7, 0.15, 0.15]
+  split_seed: 42
+  pair_strategy: cross_line
+  target_baseline_m: 300.0  # HARV: neighbouring lines are ~156 m apart, so 2 lines over = ~300 m (~3 px per metre)
+  align_baseline_to_x: true
+  num_workers: 4
+  augment: true
+
+model:
+  variant: large            # RAFT-large encoder + update blocks
+  pretrained: C_T_V2        # FlyingChairs + FlyingThings3D
+  iters_flow: 12
+  iters_disp: 12
+  corr_levels: 4
+  corr_radius: 4
+  freeze_encoder_epochs: 0
+
+geometry:
+  model: ortho_dtm          # NEON L1 frames are orthorectified onto the lidar DTM
+  altitude_m: 1000.0        # NEON AOP flight altitude AGL
+  gsd_m: 0.1
+  baseline_m: 370.0         # cross-track flight-line spacing (37 % side overlap)
+  z1_region: bbox           # NEON label = 99th pct of the CHM inside the whole box
+  top_percentile: 99.0
+  ring_px: 16
+  z0_mode: zero             # closed canopy + DTM-orthorectified frames: the terrain is the reference plane
+  ring_percentile: 10.0     # used by z0_mode: ring_percentile (ablation vs the thesis ring median)
+  max_height_m: 80.0
+
+loss:
+  berhu_c: 0.2
+  lambda_flow: 0.1
+  ssim_alpha: 0.85
+  sequence_gamma: 0.8
+  lambda_disp_photo: 0.0
+  lambda_ground: 0.0        # try 0.1: pins z0 to 0 so the absolute disparity does not drift
+  lambda_dense: 0.0
+
+train:
+  epochs: 30
+  batch_size: 8
+  accumulate_steps: 1
+  lr: 1.0e-4
+  weight_decay: 1.0e-5
+  grad_clip: 1.0
+  amp: true
+  seed: 0
+  out_dir: runs/neon_default
+  log_every: 20
+  early_stop_patience: 10
+  device: auto

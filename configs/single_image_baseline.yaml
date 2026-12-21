@@ -1,0 +1,25 @@
+# Appearance-only baseline (Table 4.3 "monocular / single frame" row): patch A only, no geometry.
+data:
+  root: data/synthetic_120
+  num_workers: 2
+  augment: true
+
+model:
+  kind: single
+  backbone: resnet50        # resnet18 | resnet50 | dinov2_small | dinov2_base (needs timm)
+  pretrained: "1"           # any non-empty value = ImageNet / DINOv2 weights
+  freeze_encoder_epochs: 0
+
+loss:
+  berhu_c: 0.2
+
+train:
+  epochs: 20
+  batch_size: 16
+  accumulate_steps: 1
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  amp: true
+  out_dir: runs/single_image_resnet50
+  log_every: 10
+  early_stop_patience: 8

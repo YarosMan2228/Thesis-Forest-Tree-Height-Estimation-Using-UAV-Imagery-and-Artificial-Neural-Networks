@@ -1,0 +1,13 @@
+{
+ "note": "Transcribe the LĢIA calibration certificate here (journal 555); every value with its page in 'source'. Remove 'note'.",
+ "camera": "<camera model and serial number from the certificate>",
+ "focal_mm": 0.0,
+ "pixel_um": 0.0,
+ "width_px": 0,
+ "height_px": 0,
+ "ppa_x_mm": 0.0,
+ "ppa_y_mm": 0.0,
+ "distortion": null,
+ "bands": [1, 2, 3],
+ "source": "<certificate file, pages of each value>"
+}

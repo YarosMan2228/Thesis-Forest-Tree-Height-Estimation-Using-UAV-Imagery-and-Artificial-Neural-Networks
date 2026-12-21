@@ -1,0 +1,56 @@
+# FINAL recipe candidate (journal 197): the hybrid_multi5_v1 recipe (branches from multi5_baseline_v1 + single_image_multi5,
+# 6 epochs, one-cycle lr 3e-5) plus the one accepted technique A6 (x-stretch augmentation with baseline rescaling,
+# RAFT-Stereo Sec. 4, training details p. 5; journal 169).  Rejected / neutral techniques are left out: A1 (worse), A3 (neutral), A4 (no accuracy
+# gain; confidence head is fitted separately, A4b), gate 32/128, lambda grids (all within seed noise, journal 196).
+# Run with three seeds (train.seed=0/1/2) for the mean +- SE of chapter 7.
+
+data:
+  root: data/neon_multi5_bl
+  num_workers: 8
+  augment: true
+  stretch_aug_prob: 0.5
+  stretch_aug_max: 0.25
+
+model:
+  kind: hybrid
+  variant: large
+  pretrained: C_T_V2
+  iters_flow: 6
+  iters_disp: 8
+  app_backbone: resnet50
+  app_pretrained: "1"
+  app_freeze: true
+  gate_hidden: 64
+  stereo_init: runs/multi5_baseline_v1/best.pt
+  app_init: runs/single_image_multi5/best.pt
+
+geometry:
+  model: ortho_dtm
+  altitude_m: 1000.0
+  gsd_m: 0.1
+  baseline_m: 400.0
+  offset_height_m: 12.0
+  z1_region: bbox
+  z0_mode: zero
+  ring_px: 16
+
+loss:
+  berhu_c: 0.2
+  lambda_flow: 0.1
+  lambda_dense: 0.5
+  lambda_disp_photo: 0.0
+  sequence_gamma: 0.8
+  lambda_final: 1.0
+  lambda_app: 0.5
+  lambda_stereo: 1.0
+
+train:
+  epochs: 6
+  batch_size: 8
+  accumulate_steps: 1
+  lr: 3.0e-5
+  amp: true
+  out_dir: runs/hybrid_multi5_final_s0
+  log_every: 50
+  early_stop_patience: 3
+  seed: 0

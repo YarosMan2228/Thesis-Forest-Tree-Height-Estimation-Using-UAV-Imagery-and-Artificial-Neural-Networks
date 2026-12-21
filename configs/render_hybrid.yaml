@@ -1,0 +1,54 @@
+# Option (b), journal 395 (T2): the final hybrid recipe (configs/hybrid_multi5_final.yaml: x-stretch augmentation,
+# 6 epochs, one-cycle lr 3e-5, gate width 64) on the rendered pairs with true parallax, with the stereo branch of T1
+# (runs/render_stereo_v1) and the unchanged appearance branch (runs/single_image_multi5, frozen).  Seeds 1 and 2 are the
+# experiments of journal 395 (train.seed=1/2, train.out_dir=runs/render_hybrid_s1/s2).
+data:
+  root: data/neon_multi5_render
+  num_workers: 8
+  augment: true
+  stretch_aug_prob: 0.5
+  stretch_aug_max: 0.25
+
+model:
+  kind: hybrid
+  variant: large
+  pretrained: C_T_V2
+  iters_flow: 6
+  iters_disp: 8
+  app_backbone: resnet50
+  app_pretrained: "1"
+  app_freeze: true
+  gate_hidden: 64
+  stereo_init: runs/render_stereo_v1/best.pt  # epoch 5; T2 (render_hybrid_s0/s1/s2) used runs/render_stereo_v1_ep6/best.pt (T1, epoch 6), set at launch - see their config.yaml
+  app_init: runs/single_image_multi5/best.pt
+
+geometry:
+  model: ortho_dtm
+  altitude_m: 1000.0
+  gsd_m: 0.1
+  baseline_m: 400.0
+  offset_height_m: 12.0
+  z1_region: bbox
+  z0_mode: zero
+  ring_px: 16
+
+loss:
+  berhu_c: 0.2
+  lambda_flow: 0.1
+  lambda_dense: 0.5
+  lambda_disp_photo: 0.0
+  sequence_gamma: 0.8
+  lambda_final: 1.0
+  lambda_app: 0.5
+  lambda_stereo: 1.0
+
+train:
+  epochs: 6
+  batch_size: 8
+  accumulate_steps: 1
+  lr: 3.0e-5
+  amp: true
+  out_dir: runs/render_hybrid_s0
+  log_every: 50
+  early_stop_patience: 3
+  seed: 0

@@ -1,0 +1,62 @@
+# Fine-tuning the already-trained final hybrid on own drone flights with field-measured heights.
+# Mandatory protocol: save frozen zero-shot first; split calibration/evaluation before any adaptation.
+# Frozen NEON checkpoint accepted under journal rule 323 (J-360, 21.09.2026).
+# Never overwrite the frozen NEON checkpoint.
+
+data:
+  root: data/drone_lv
+  num_workers: 2
+  augment: true
+
+model:
+  kind: hybrid
+  variant: large
+  pretrained: C_T_V2
+  iters_flow: 6
+  iters_disp: 8
+  freeze_encoder_epochs: 30
+  app_backbone: resnet50
+  app_pretrained: "1"
+  app_freeze: true
+  app_bn_fixed: true
+  gate_hidden: 64
+  stereo_init: ""
+  app_init: ""
+
+geometry:
+  model: perspective
+  # Construction-time fallbacks only. During train/eval the hybrid receives
+  # altitude_m / baseline_m / gsd_m from every saved UAV instance in the batch.
+  altitude_m: 60.0
+  gsd_m: 0.02
+  baseline_m: 10.0
+  offset_height_m: 12.0  # journal 564: as the training of the frozen models (was 3.0)
+  z1_region: bbox
+  # ground of the stereo height: the ground plane of the pair (author 01.10, journal 524; on 30 OFO plots T2 had
+  # 11.68 m with the ring median and 6.95 m with the plane, journals 469/473), so training, epoch choice and
+  # evaluation use the same ground as the frozen zero-shot of the own flight
+  z0_mode: zero
+  ring_px: 16
+
+loss:
+  berhu_c: 0.2
+  lambda_flow: 0.1
+  lambda_dense: 0.0
+  lambda_disp_photo: 0.1
+  sequence_gamma: 0.8
+  lambda_final: 1.0
+  lambda_app: 0.5
+  lambda_stereo: 1.0
+
+train:
+  init_from: runs/hybrid_multi5_bnfixed_s0/best.pt
+  epochs: 30
+  batch_size: 4
+  accumulate_steps: 2
+  lr: 2.0e-5
+  weight_decay: 1.0e-5
+  amp: true
+  out_dir: runs/drone_summer
+  log_every: 10
+  early_stop_patience: 8
+  seed: 0
