@@ -1,0 +1,6 @@
+# shell scripts and Kaggle files must stay LF (bash on the server breaks on CRLF, journal 172)
+*.sh text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.md text eol=lf

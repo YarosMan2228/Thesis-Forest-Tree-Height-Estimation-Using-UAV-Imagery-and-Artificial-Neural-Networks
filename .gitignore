@@ -1,0 +1,35 @@
+# Python & environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data, model checkpoints, logs & local runtime outputs
+/data/
+/runs/
+/outputs/
+/logs/
+/lightning_logs/
+/site/var/
+*.pt
+*.pth
+*.ckpt
+*.tif
+*.tiff
+*.las
+*.laz
+
+# Secrets & local IDE files
+.env
+.neon_token
+.claude/
+.vscode/
+.idea/
+*.log
+~$*
