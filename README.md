@@ -112,7 +112,7 @@ Generate synthetic canopy pairs matching NEON geometry (1 000 m AGL, 0.10 m GSD,
 
 ---
 
-## Summary of Main Results (Thesis v25)
+## Summary of Main Results 
 
 | Model | Description | Main Evaluation Metric (RMSE) |
 |---|---|---|
