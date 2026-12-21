@@ -8,7 +8,7 @@ const ruPlural = (n, one, few, many) => {
 window.TVT_I18N = {
   en: {
     brand: "Two Views of a Tree", nav_about: "About", nav_app: "App", nav_help: "Help",
-    footer: "Two Views of a Tree · bachelor thesis, Riga Technical University, 2026 · the app runs on this computer; your images are not sent anywhere.",
+    footer: "Two Views of a Tree · bachelor thesis, Riga Technical University, 2027 · the app runs on this computer; your images are not sent anywhere.",
     chat_open: "Help", chat_title: "Help", chat_close: "Close", chat_send: "Send", chat_placeholder: "Type a question…",
     chat_hello: "Hi! I can explain what to upload, how to read the results and what an error means. Pick a question or type your own.",
     chat_nomatch: "I have no ready answer to that. Try one of these topics, or open the <a href=\"/help\">Help</a> page.",
@@ -110,7 +110,7 @@ window.TVT_I18N = {
   },
   lv: {
     brand: "Divi skati uz koku", nav_about: "Par projektu", nav_app: "Lietotne", nav_help: "Palīdzība",
-    footer: "Divi skati uz koku · bakalaura darbs, Rīgas Tehniskā universitāte, 2026 · lietotne darbojas šajā datorā; jūsu attēli netiek sūtīti nekur.",
+    footer: "Divi skati uz koku · bakalaura darbs, Rīgas Tehniskā universitāte, 2027 · lietotne darbojas šajā datorā; jūsu attēli netiek sūtīti nekur.",
     chat_open: "Palīdzība", chat_title: "Palīdzība", chat_close: "Aizvērt", chat_send: "Sūtīt", chat_placeholder: "Rakstiet jautājumu…",
     chat_hello: "Sveiki! Varu paskaidrot, ko augšupielādēt, kā lasīt rezultātus un ko nozīmē kļūda. Izvēlieties jautājumu vai uzrakstiet savu.",
     chat_nomatch: "Uz to man nav gatavas atbildes. Izmēģiniet kādu no šīm tēmām vai atveriet lapu <a href=\"/help\">Palīdzība</a>.",
@@ -212,7 +212,7 @@ window.TVT_I18N = {
   },
   ru: {
     brand: "Два взгляда на дерево", nav_about: "О проекте", nav_app: "Приложение", nav_help: "Помощь",
-    footer: "Два взгляда на дерево · бакалаврская работа, Рижский технический университет, 2026 · приложение работает на этом компьютере; ваши снимки никуда не отправляются.",
+    footer: "Два взгляда на дерево · бакалаврская работа, Рижский технический университет, 2027 · приложение работает на этом компьютере; ваши снимки никуда не отправляются.",
     chat_open: "Помощь", chat_title: "Помощь", chat_close: "Закрыть", chat_send: "Отправить", chat_placeholder: "Напишите вопрос…",
     chat_hello: "Здравствуйте! Я подскажу, что загружать, как читать результаты и что значит ошибка. Выберите вопрос или напишите свой.",
     chat_nomatch: "Готового ответа на это у меня нет. Попробуйте одну из этих тем или откройте страницу <a href=\"/help\">Помощь</a>.",

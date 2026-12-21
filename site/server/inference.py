@@ -1,4 +1,4 @@
-"""Model side of the app (journals 443, 445, 449; updated to thesis v24).  Both modes run on top of the ``treeheight``
+"""Model side of the app (journals 443, 445, 449; synced with the thesis).  Both modes run on top of the ``treeheight``
 package of the main branch:
 
 * orthophoto - one top-down image (GeoTIFF, or JPG/PNG with its pixel size) is read at the 0.10 m of the training data,
@@ -520,7 +520,7 @@ class Engine:
         (job_dir / "result.json").write_text(json.dumps(result), encoding="utf-8")
         return result
 
-    # -- a series of drone photos (journals 445, 449; updated to thesis v24: ground alignment, z0_mode=zero, FT4/FT/T2-R)
+    # -- a series of drone photos (journals 445, 449; thesis pipeline: ground alignment, z0_mode=zero, FT4/FT/T2-R)
     def run_series(self, paths: list[Path], names: list[str], job: str, job_dir: Path, altitude_m: float | None = None,
                    focal_px: float | None = None, camera: Path | None = None, min_score: float = MIN_SCORE,
                    model: str | None = None, progress=None) -> dict:
